@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { ContentImage } from "@/components/site/content-image";
+import { PortableTextRenderer } from "@/components/sanity/portable-text-renderer";
 import type {
   CaseStudyBlock,
   CaseStudySection as CaseStudySectionData,
@@ -26,6 +27,88 @@ function renderRichTextSpan(
   return <span key={span.id}>{content}</span>;
 }
 
+function parseHttpsUrl(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function getVideoEmbedUrl(
+  block: Extract<CaseStudyBlock, { type: "videoEmbed" }>,
+): string | null {
+  const url = parseHttpsUrl(block.url);
+  if (!url) return null;
+
+  if (block.provider === "youtube") {
+    const host = url.hostname.toLowerCase();
+    let videoId: string | null = null;
+
+    if (host === "youtu.be" || host === "www.youtu.be") {
+      videoId = url.pathname.split("/").filter(Boolean)[0] ?? null;
+    } else if (
+      [
+        "youtube.com",
+        "www.youtube.com",
+        "m.youtube.com",
+        "youtube-nocookie.com",
+        "www.youtube-nocookie.com",
+      ].includes(host)
+    ) {
+      const pathSegments = url.pathname.split("/").filter(Boolean);
+      if (pathSegments[0] === "watch") {
+        videoId = url.searchParams.get("v");
+      } else if (["embed", "shorts", "live"].includes(pathSegments[0] ?? "")) {
+        videoId = pathSegments[1] ?? null;
+      }
+    }
+
+    return videoId && /^[\w-]{11}$/.test(videoId)
+      ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
+      : null;
+  }
+
+  if (block.provider === "vimeo") {
+    const host = url.hostname.toLowerCase();
+    if (!["vimeo.com", "www.vimeo.com", "player.vimeo.com"].includes(host)) {
+      return null;
+    }
+
+    const segments = url.pathname.split("/").filter(Boolean);
+    const videoIndex = segments.indexOf("video");
+    const videoId =
+      videoIndex >= 0
+        ? segments[videoIndex + 1]
+        : segments.find((segment) => /^\d+$/.test(segment));
+
+    return videoId && /^\d+$/.test(videoId)
+      ? `https://player.vimeo.com/video/${videoId}`
+      : null;
+  }
+
+  return null;
+}
+
+function getPrototypeEmbedUrl(
+  block: Extract<CaseStudyBlock, { type: "prototypeEmbed" }>,
+): string | null {
+  if (block.provider !== "figma") return null;
+
+  const url = parseHttpsUrl(block.url);
+  if (
+    !url ||
+    !["figma.com", "www.figma.com", "embed.figma.com"].includes(
+      url.hostname.toLowerCase(),
+    )
+  ) {
+    return null;
+  }
+
+  return `https://www.figma.com/embed?embed_host=share&url=${encodeURIComponent(url.toString())}`;
+}
+
 function renderBlock(block: CaseStudyBlock): ReactNode {
   switch (block.type) {
     case "richText":
@@ -36,6 +119,12 @@ function renderBlock(block: CaseStudyBlock): ReactNode {
               {paragraph.spans.map(renderRichTextSpan)}
             </p>
           ))}
+        </div>
+      );
+    case "portableText":
+      return (
+        <div className="case-study-rich-text" key={block.id}>
+          <PortableTextRenderer value={block.value} />
         </div>
       );
     case "image":
@@ -75,20 +164,60 @@ function renderBlock(block: CaseStudyBlock): ReactNode {
           ))}
         </dl>
       );
-    case "videoEmbed":
-    case "prototypeEmbed":
+    case "videoEmbed": {
+      const embedUrl = getVideoEmbedUrl(block);
+      const safeLink = parseHttpsUrl(block.url);
+
       return (
         <figure className="case-study-embed" key={block.id}>
-          <div
-            className="wireframe-image"
-            role="img"
-            aria-label={`${block.title} ${block.type} placeholder`}
-          >
-            {block.title} {block.type} placeholder
-          </div>
+          {embedUrl ? (
+            <iframe
+              className="case-study-embed-frame"
+              src={embedUrl}
+              title={block.title}
+              loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : safeLink ? (
+            <a href={safeLink.href} target="_blank" rel="noopener noreferrer">
+              {block.title}
+            </a>
+          ) : (
+            <p>{block.title}</p>
+          )}
           {block.caption ? <figcaption>{block.caption}</figcaption> : null}
         </figure>
       );
+    }
+    case "prototypeEmbed": {
+      const embedUrl = getPrototypeEmbedUrl(block);
+      const safeLink = parseHttpsUrl(block.url);
+
+      return (
+        <figure className="case-study-embed" key={block.id}>
+          {embedUrl ? (
+            <iframe
+              className="case-study-embed-frame"
+              src={embedUrl}
+              title={block.title}
+              loading="lazy"
+              allow="fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+          ) : safeLink ? (
+            <a href={safeLink.href} target="_blank" rel="noopener noreferrer">
+              {block.title}
+            </a>
+          ) : (
+            <p>{block.title}</p>
+          )}
+          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
+        </figure>
+      );
+    }
   }
 }
 
@@ -108,9 +237,7 @@ export function CaseStudySection({
       <h2 id={`${id}-heading`}>{section.heading}</h2>
       <div className="case-study-section-content">
         {section.introduction ? <p>{section.introduction}</p> : null}
-        {section.blocks.length > 0
-          ? section.blocks.map(renderBlock)
-          : <p>Section content placeholder.</p>}
+        {section.blocks.map(renderBlock)}
       </div>
     </section>
   );

@@ -26,8 +26,14 @@ const components = {
     h4: ({ children }) => <h4>{children}</h4>,
     blockquote: ({ children }) => <blockquote>{children}</blockquote>,
   },
+  list: {
+    bullet: ({ children }) => <ul>{children}</ul>,
+    number: ({ children }) => <ol>{children}</ol>,
+  },
   marks: {
-    link: ({ children, value }) => {
+    strong: ({ children }) => <strong>{children}</strong>,
+    em: ({ children }) => <em>{children}</em>,
+    linkAnnotation: ({ children, value }) => {
       const href =
         isLinkMarkValue(value) && isSafeHref(value.href)
           ? value.href

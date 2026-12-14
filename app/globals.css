@@ -87,6 +87,14 @@ body {
   font-weight: 600;
 }
 
+.demo-content-notice {
+  width: min(calc(100% - 2 * var(--page-gutter)), var(--content-width));
+  margin: 0.75rem auto;
+  color: var(--muted);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
 .site-nav-list,
 .footer-links,
 .filter-list,
@@ -221,6 +229,13 @@ body {
 
 .case-study-embed {
   margin: 0;
+}
+
+.case-study-embed-frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
 }
 
 .wireframe-image {

@@ -1,3 +1,5 @@
+import type { PortableTextBlock } from "@portabletext/react";
+
 export const CASE_STUDY_SECTIONS = [
   { id: "overview", label: "Overview" },
   { id: "challenge", label: "Challenge" },
@@ -39,6 +41,11 @@ export type CaseStudyBlock =
     }
   | {
       id: string;
+      type: "portableText";
+      value: PortableTextBlock[];
+    }
+  | {
+      id: string;
       type: "image";
       image: ImageAsset;
     }
@@ -69,7 +76,7 @@ export type CaseStudyBlock =
   | {
       id: string;
       type: "prototypeEmbed";
-      provider: "figma" | "framer";
+      provider: "figma" | "other";
       url: string;
       title: string;
       caption?: string;
@@ -95,13 +102,32 @@ export type Project = {
   role: string | null;
   company: string | null;
   year: number | null;
+  seo?: {
+    title: string | null;
+    description: string | null;
+  } | null;
   team: { name: string | null; role: string }[];
   duration: string | null;
   tools: string[];
   responsibilities: string[];
-  featured: boolean;
-  displayOrder: number;
   caseStudy: ProjectCaseStudy;
+};
+
+export type ProjectSummary = Pick<
+  Project,
+  | "id"
+  | "slug"
+  | "title"
+  | "shortDescription"
+  | "coverImage"
+  | "category"
+  | "role"
+  | "year"
+>;
+
+export type FeaturedProjectSummary = {
+  referenceId: string;
+  project: ProjectSummary | null;
 };
 
 export type ExperienceEntry = {
@@ -110,4 +136,85 @@ export type ExperienceEntry = {
   company: string;
   period: string;
   summary: string;
+  responsibilities?: string[];
+};
+
+export type SkillEntry = {
+  id: string;
+  name: string;
+  category: string;
+  proficiency: number | null;
+  description: string | null;
+};
+
+export type Profile = {
+  id: string;
+  name: string;
+  professionalTitle: string;
+  introduction: string;
+  biography: PortableTextBlock[];
+  profileImage: ImageAsset | null;
+  cvUrl: string | null;
+  contact: {
+    email: string;
+    location: string | null;
+    availability: string | null;
+  };
+  tools: { id: string; name: string; category: string | null }[];
+  education: {
+    id: string;
+    institution: string;
+    qualification: string;
+    fieldOfStudy: string;
+    startYear: number;
+    endYear: number | null;
+    currentlyStudying: boolean;
+    description: string | null;
+    credentialUrl: string | null;
+  }[];
+  certifications: {
+    id: string;
+    name: string;
+    issuingOrganization: string;
+    issueDate: string;
+    expiryDate: string | null;
+    credentialId: string | null;
+    credentialUrl: string | null;
+  }[];
+  designApproach: { id: string; title: string; description: string }[];
+  workingPrinciples: { id: string; title: string; description: string }[];
+};
+
+export type TestimonialEntry = {
+  id: string;
+  person: string;
+  position: string;
+  company: string;
+  quote: string;
+  image: ImageAsset | null;
+};
+
+export type SocialPlatform =
+  | "LinkedIn"
+  | "Behance"
+  | "Dribbble"
+  | "GitHub"
+  | "Instagram"
+  | "X";
+
+export type SiteSettings = {
+  id: string;
+  navigation: { id: string; label: string; href: string }[];
+  socialLinks: {
+    id: string;
+    platform: SocialPlatform;
+    url: string;
+  }[];
+  seoDefaults: {
+    title: string | null;
+    description: string | null;
+  };
+  contactCtaTitle: string | null;
+  contactCtaDescription: string | null;
+  footerNote: string | null;
 };

@@ -1,0 +1,406 @@
+import {
+  toPlainText,
+  type PortableTextBlock,
+} from "@portabletext/react";
+
+import type {
+  ExperienceEntriesQueryResult,
+  FeaturedProjectSummariesQueryResult,
+  ProfileQueryResult,
+  ProjectBySlugQueryResult,
+  ProjectSummariesQueryResult,
+  SiteSettingsQueryResult,
+  SkillsQueryResult,
+  TestimonialsQueryResult,
+} from "@/sanity.types";
+import type {
+  CaseStudyBlock,
+  CaseStudySection,
+  ExperienceEntry,
+  FeaturedProjectSummary,
+  ImageAsset,
+  Profile,
+  Project,
+  ProjectCaseStudy,
+  ProjectSummary,
+  SiteSettings,
+  SkillEntry,
+  TestimonialEntry,
+} from "@/types/portfolio";
+
+type FullProjectResponse = NonNullable<ProjectBySlugQueryResult>;
+type ProjectSectionResponse = FullProjectResponse["caseStudy"]["overview"];
+type ProjectBlockResponse = NonNullable<
+  NonNullable<ProjectSectionResponse>["blocks"]
+>[number];
+type ProfileResponse = NonNullable<ProfileQueryResult>;
+type PortableTextResponseBlock = NonNullable<
+  ProfileResponse["biography"]
+>[number];
+type FeaturedProjectResponse = NonNullable<
+  FeaturedProjectSummariesQueryResult
+>[number]["project"];
+type FeaturedProjectReferenceResponse = Omit<
+  NonNullable<FeaturedProjectSummariesQueryResult>[number],
+  "project"
+> & {
+  project: FeaturedProjectResponse | null;
+};
+type ImageResponse = {
+  src: string | null;
+  alt: string | null;
+  caption: string | null;
+};
+
+function mapImage(image: ImageResponse | null | undefined): ImageAsset | null {
+  if (!image || typeof image.src !== "string" || image.src.length === 0) {
+    return null;
+  }
+
+  return {
+    src: image.src,
+    alt: image.alt ?? "",
+    ...(image.caption ? { caption: image.caption } : {}),
+  };
+}
+
+function mapPortableText(
+  blocks: readonly PortableTextResponseBlock[] | null | undefined,
+): PortableTextBlock[] {
+  return (blocks ?? []).map((block) => ({
+    _key: block._key,
+    _type: "block",
+    style: block.style ?? "normal",
+    ...(block.listItem ? { listItem: block.listItem } : {}),
+    ...(block.level !== null ? { level: block.level } : {}),
+    markDefs: (block.markDefs ?? []).map((mark) => ({
+      _key: mark._key,
+      _type: mark._type,
+      href: mark.href,
+      ...(mark.openInNewTab !== null
+        ? { openInNewTab: mark.openInNewTab }
+        : {}),
+    })),
+    children: (block.children ?? []).map((child) => ({
+      _key: child._key,
+      _type: "span",
+      text: child.text ?? "",
+      marks: child.marks ?? [],
+    })),
+  }));
+}
+
+function mapProjectBlock(block: ProjectBlockResponse): CaseStudyBlock | null {
+  switch (block._type) {
+    case "richTextBlock":
+      return {
+        id: block._key,
+        type: "portableText",
+        value: mapPortableText(block.value),
+      };
+    case "imageBlock": {
+      const image = mapImage(block.image);
+      return image ? { id: block._key, type: "image", image } : null;
+    }
+    case "imageGalleryBlock": {
+      const images = block.images.flatMap((image) => {
+        const mappedImage = mapImage(image);
+        return mappedImage ? [mappedImage] : [];
+      });
+
+      return images.length
+        ? {
+            id: block._key,
+            type: "imageGallery",
+            images,
+            ...(block.caption ? { caption: block.caption } : {}),
+          }
+        : null;
+    }
+    case "metricsBlock":
+      return {
+        id: block._key,
+        type: "metrics",
+        metrics: block.metrics.map((metric) => ({
+          id: metric._key,
+          value: metric.value,
+          label: metric.label,
+          ...(metric.context ? { context: metric.context } : {}),
+        })),
+      };
+    case "videoEmbedBlock":
+      return {
+        id: block._key,
+        type: "videoEmbed",
+        provider: block.provider === "YouTube" ? "youtube" : "vimeo",
+        url: block.url,
+        title: block.title,
+        ...(block.caption ? { caption: block.caption } : {}),
+      };
+    case "prototypeEmbedBlock":
+      return {
+        id: block._key,
+        type: "prototypeEmbed",
+        provider: block.provider === "Figma" ? "figma" : "other",
+        url: block.url,
+        title: block.title,
+        ...(block.caption ? { caption: block.caption } : {}),
+      };
+    default:
+      return null;
+  }
+}
+
+function mapCaseStudySection(
+  section: ProjectSectionResponse | null | undefined,
+  fallbackHeading: string,
+): CaseStudySection {
+  if (!section) {
+    return { heading: fallbackHeading, visible: false, blocks: [] };
+  }
+
+  return {
+    heading: section.heading || fallbackHeading,
+    ...(section.introduction ? { introduction: section.introduction } : {}),
+    visible: section.visible,
+    blocks: (section.blocks ?? []).flatMap((block) => {
+      const mappedBlock = mapProjectBlock(block);
+      return mappedBlock ? [mappedBlock] : [];
+    }),
+  };
+}
+
+export function mapProjectSummary(
+  project: ProjectSummariesQueryResult[number],
+): ProjectSummary {
+  return {
+    id: project._id,
+    slug: project.slug,
+    title: project.title,
+    shortDescription: project.shortDescription,
+    coverImage: mapImage(project.coverImage),
+    category: project.category,
+    role: project.role,
+    year: project.year,
+  };
+}
+
+export function mapProject(project: FullProjectResponse): Project {
+  const caseStudy: ProjectCaseStudy = {
+    overview: mapCaseStudySection(project.caseStudy.overview, "Overview"),
+    challenge: mapCaseStudySection(project.caseStudy.challenge, "Challenge"),
+    research: mapCaseStudySection(
+      project.caseStudy.researchAndDiscovery,
+      "Research and discovery",
+    ),
+    strategy: mapCaseStudySection(
+      project.caseStudy.strategyAndIdeation,
+      "Strategy and ideation",
+    ),
+    userExperience: mapCaseStudySection(
+      project.caseStudy.userExperienceAndFlows,
+      "User Experience and user flows",
+    ),
+    wireframes: mapCaseStudySection(
+      project.caseStudy.wireframesAndIterations,
+      "Wireframes and iterations",
+    ),
+    visualDesign: mapCaseStudySection(
+      project.caseStudy.visualDesign,
+      "Visual Design",
+    ),
+    finalSolution: mapCaseStudySection(
+      project.caseStudy.finalSolution,
+      "Final Solution",
+    ),
+    impact: mapCaseStudySection(
+      project.caseStudy.impactAndOutcomes,
+      "Impact and outcomes",
+    ),
+    reflection: mapCaseStudySection(
+      project.caseStudy.learningsAndReflection,
+      "Learnings and reflection",
+    ),
+  };
+
+  return {
+    id: project._id,
+    slug: project.slug,
+    title: project.title,
+    shortDescription: project.shortDescription,
+    coverImage: mapImage(project.coverImage),
+    category: project.category,
+    industry: project.industry,
+    role: project.role,
+    company: project.company,
+    year: project.year,
+    seo: project.seo
+      ? {
+          title: project.seo.title,
+          description: project.seo.description,
+        }
+      : null,
+    team: (project.team ?? []).map((member) => ({
+      name: member.name,
+      role: member.role,
+    })),
+    duration: project.duration,
+    tools: project.tools ?? [],
+    responsibilities: project.responsibilities ?? [],
+    caseStudy,
+  };
+}
+
+function formatExperienceDate(value: string): string {
+  const [year, month] = value.split("-");
+  const monthNumber = Number(month);
+
+  if (!/^\d{4}$/.test(year) || monthNumber < 1 || monthNumber > 12) {
+    return value;
+  }
+
+  const monthName = new Intl.DateTimeFormat("en", {
+    month: "short",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(2020, monthNumber - 1, 1)));
+
+  return `${monthName} ${year}`;
+}
+
+export function mapExperienceEntry(
+  experience: NonNullable<ExperienceEntriesQueryResult>[number],
+): ExperienceEntry {
+  const responsibilities = experience.responsibilities ?? [];
+  const summary =
+    toPlainText(mapPortableText(experience.description)) ||
+    responsibilities.join(" ");
+  const endDate = experience.currentlyWorking
+    ? "Present"
+    : experience.endDate
+      ? formatExperienceDate(experience.endDate)
+      : "";
+
+  return {
+    id: experience._id,
+    position: experience.position,
+    company: experience.company,
+    period: [formatExperienceDate(experience.startDate), endDate]
+      .filter(Boolean)
+      .join(" – "),
+    summary,
+    ...(responsibilities.length ? { responsibilities } : {}),
+  };
+}
+
+export function mapSkillEntry(
+  skill: NonNullable<SkillsQueryResult>[number],
+): SkillEntry {
+  return {
+    id: skill._id,
+    name: skill.name,
+    category: skill.category,
+    proficiency: skill.proficiency,
+    description: skill.description,
+  };
+}
+
+export function mapProfile(profile: ProfileResponse): Profile {
+  return {
+    id: profile._id,
+    name: profile.name,
+    professionalTitle: profile.professionalTitle,
+    introduction: profile.introduction,
+    biography: mapPortableText(profile.biography),
+    profileImage: mapImage(profile.profileImage),
+    cvUrl: profile.cvUrl,
+    contact: {
+      email: profile.contact.email,
+      location: profile.contact.location,
+      availability: profile.contact.availability,
+    },
+    tools: (profile.tools ?? []).map((tool) => ({
+      id: tool._key,
+      name: tool.name,
+      category: tool.category,
+    })),
+    education: (profile.education ?? []).map((entry) => ({
+      id: entry._key,
+      institution: entry.institution,
+      qualification: entry.qualification,
+      fieldOfStudy: entry.fieldOfStudy,
+      startYear: entry.startYear,
+      endYear: entry.endYear,
+      currentlyStudying: entry.currentlyStudying,
+      description: entry.description,
+      credentialUrl: entry.credentialUrl,
+    })),
+    certifications: (profile.certifications ?? []).map((entry) => ({
+      id: entry._key,
+      name: entry.name,
+      issuingOrganization: entry.issuingOrganization,
+      issueDate: entry.issueDate,
+      expiryDate: entry.expiryDate,
+      credentialId: entry.credentialId,
+      credentialUrl: entry.credentialUrl,
+    })),
+    designApproach: (profile.designApproach ?? []).map((entry) => ({
+      id: entry._key,
+      title: entry.title,
+      description: entry.description,
+    })),
+    workingPrinciples: (profile.workingPrinciples ?? []).map((entry) => ({
+      id: entry._key,
+      title: entry.title,
+      description: entry.description,
+    })),
+  };
+}
+
+export function mapTestimonialEntry(
+  testimonial: NonNullable<TestimonialsQueryResult>[number],
+): TestimonialEntry {
+  return {
+    id: testimonial._id,
+    person: testimonial.person,
+    position: testimonial.position,
+    company: testimonial.company,
+    quote: testimonial.quote,
+    image: mapImage(testimonial.image),
+  };
+}
+
+export function mapSiteSettings(
+  settings: SiteSettingsQueryResult,
+): SiteSettings | null {
+  if (!settings) return null;
+
+  return {
+    id: settings._id,
+    navigation: (settings.navigation ?? []).map((item) => ({
+      id: item._key,
+      label: item.label,
+      href: item.href,
+    })),
+    socialLinks: (settings.socialLinks ?? []).map((item) => ({
+      id: item._key,
+      platform: item.platform,
+      url: item.url,
+    })),
+    seoDefaults: {
+      title: settings.seoDefaults.title,
+      description: settings.seoDefaults.description,
+    },
+    contactCtaTitle: settings.contactCtaTitle,
+    contactCtaDescription: settings.contactCtaDescription,
+    footerNote: settings.footerNote,
+  };
+}
+
+export function mapFeaturedProjectSummaries(
+  projects: readonly FeaturedProjectReferenceResponse[] | null,
+): FeaturedProjectSummary[] {
+  return (projects ?? []).map(({ _ref, project }) => ({
+    referenceId: _ref,
+    project: project ? mapProjectSummary(project) : null,
+  }));
+}

@@ -20,6 +20,52 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Temporary demo preview
+
+The public pages normally use published Sanity content. To preview the page
+layouts with fictional fixtures, set `PORTFOLIO_DEMO_MODE=true` in `.env.local`
+and restart the development server. A visible notice labels the entire public
+site as demo content. The temporary fixtures are isolated in
+`lib/sanity/demo-content.ts`; they do not create or publish Sanity documents.
+
+Demo content is disabled in production by default. A production deployment
+requires both `PORTFOLIO_DEMO_MODE=true` and
+`PORTFOLIO_DEMO_CONTENT_IN_PRODUCTION=true` before building to serve the
+fixtures. Do not set these in the Production environment unless a demo
+deployment is intentional. The demo contains no testimonials or claimed
+business results.
+
+## Sanity publish webhook
+
+Set `SANITY_WEBHOOK_SECRET` in `.env.local` for local endpoint testing and in the deployment's server environment. Generate a unique value with `openssl rand -base64 32`; use the same value in the Sanity webhook's **Secret** field. Do not use a `NEXT_PUBLIC_` prefix.
+
+In Sanity project settings, create a webhook with:
+
+- **URL:** `https://<site-origin>/api/sanity/revalidate`
+- **Method:** `POST`
+- **Triggers:** create, update, and delete
+- **Drafts and versions:** disabled
+- **Filter:**
+
+  ```groq
+  coalesce(after()._type, before()._type) in ["project", "profile", "experience", "skill", "testimonial", "siteSettings"]
+  ```
+
+- **Projection:**
+
+  ```groq
+  {
+    "_id": coalesce(after()._id, before()._id),
+    "_type": coalesce(after()._type, before()._type),
+    "projectId": sanity::projectId(),
+    "dataset": sanity::dataset(),
+    "slug": after().slug.current,
+    "previousSlug": before().slug.current
+  }
+  ```
+
+The endpoint verifies Sanity's signature against the raw request body and immediately expires the affected Next.js cache tags. Sanity unpublishing is delivered as a delete event. Repeated deliveries are safe because invalidation is idempotent.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

@@ -1,24 +1,48 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ExperienceTimeline } from "@/components/site/experience-timeline";
 import { ProjectCard } from "@/components/site/project-card";
 import {
   getExperienceEntries,
-  getFeaturedProjects,
-} from "@/lib/portfolio-data";
+  getFeaturedProjectSummaries,
+  getProfile,
+  getSiteSettings,
+  getSkills,
+  getTestimonials,
+} from "@/lib/sanity/data";
 
-export default async function Home() {
-  const [projects, experiences] = await Promise.all([
-    getFeaturedProjects(),
+async function HomeContent() {
+  const [
+    featuredReferences,
+    experiences,
+    profile,
+    settings,
+    skills,
+    testimonials,
+  ] = await Promise.all([
+    getFeaturedProjectSummaries(),
     getExperienceEntries(),
+    getProfile(),
+    getSiteSettings(),
+    getSkills(),
+    getTestimonials(),
   ]);
+
+  const approach = profile?.designApproach ?? [];
+  const principles = profile?.workingPrinciples ?? [];
 
   return (
     <main className="page-main">
       <header className="page-intro">
-        <p>Product Designer · 2+ years of professional experience</p>
-        <h1>Product Designer</h1>
-        <p>Introduction placeholder: add a concise professional introduction.</p>
-        <p>Positioning placeholder: describe the kind of product problems you solve.</p>
+        {profile?.name ? <p>{profile.name}</p> : null}
+        <h1>{profile?.professionalTitle || "Product Designer"}</h1>
+        {profile?.introduction ? (
+          <p>{profile.introduction}</p>
+        ) : (
+          <p className="section-note">
+            Profile introduction is not available yet.
+          </p>
+        )}
         <div className="hero-actions">
           <Link href="#selected-work">View selected work</Link>
           <Link href="/contact">Get in touch</Link>
@@ -31,23 +55,33 @@ export default async function Home() {
         aria-labelledby="selected-work-heading"
       >
         <h2 id="selected-work-heading">Selected work</h2>
-        <p className="section-note">Six project slots for future published work.</p>
-        <ul className="project-grid">
-          {projects.map((project) => (
-            <li key={project.id}>
-              <ProjectCard project={project} />
-            </li>
-          ))}
-        </ul>
+        {featuredReferences ? (
+          <ul className="project-grid">
+            {featuredReferences.map((project) => (
+              <li key={project.id}>
+                <ProjectCard project={project} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="section-note">Selected work is not available yet.</p>
+        )}
       </section>
 
       <section className="page-section" aria-labelledby="expertise-heading">
         <h2 id="expertise-heading">Expertise and capabilities</h2>
-        <ul className="capability-list">
-          <li>Capability placeholder</li>
-          <li>Capability placeholder</li>
-          <li>Capability placeholder</li>
-        </ul>
+        {skills.length ? (
+          <ul className="capability-list">
+            {skills.map((skill) => (
+              <li key={skill.id}>
+                <strong>{skill.name}</strong>
+                {skill.description ? <p>{skill.description}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="section-note">No capabilities are published yet.</p>
+        )}
       </section>
 
       <section className="page-section" aria-labelledby="experience-heading">
@@ -57,12 +91,31 @@ export default async function Home() {
 
       <section className="page-section" aria-labelledby="approach-heading">
         <h2 id="approach-heading">Design approach and working process</h2>
-        <ol className="approach-list">
-          <li>Process step placeholder</li>
-          <li>Process step placeholder</li>
-          <li>Process step placeholder</li>
-          <li>Process step placeholder</li>
-        </ol>
+        {approach.length ? (
+          <ol className="approach-list">
+            {approach.map((item) => (
+              <li key={item.id}>
+                <strong>{item.title}</strong>
+                <p>{item.description}</p>
+              </li>
+            ))}
+          </ol>
+        ) : null}
+        {principles.length ? (
+          <ul className="approach-list">
+            {principles.map((item) => (
+              <li key={item.id}>
+                <strong>{item.title}</strong>
+                <p>{item.description}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {!approach.length && !principles.length ? (
+          <p className="section-note">
+            Design approach information is not available yet.
+          </p>
+        ) : null}
       </section>
 
       <section
@@ -71,17 +124,48 @@ export default async function Home() {
       >
         <p className="optional-note">Optional section</p>
         <h2 id="testimonials-heading">Testimonials</h2>
-        <blockquote>
-          <p>Testimonial placeholder. Add only with permission.</p>
-          <footer>Attribution placeholder</footer>
-        </blockquote>
+        {testimonials.length ? (
+          testimonials.map((testimonial) => (
+            <blockquote key={testimonial.id}>
+              <p>{testimonial.quote}</p>
+              <footer>
+                {testimonial.person}, {testimonial.position},{" "}
+                {testimonial.company}
+              </footer>
+            </blockquote>
+          ))
+        ) : (
+          <p className="section-note">No testimonials are published.</p>
+        )}
       </section>
 
       <section className="page-section" aria-labelledby="contact-heading">
-        <h2 id="contact-heading">Contact</h2>
-        <p>Contact CTA copy placeholder.</p>
+        <h2 id="contact-heading">
+          {settings?.contactCtaTitle || "Contact"}
+        </h2>
+        {settings?.contactCtaDescription ? (
+          <p>{settings.contactCtaDescription}</p>
+        ) : (
+          <p className="section-note">
+            Contact information is not available yet.
+          </p>
+        )}
         <Link href="/contact">Get in touch</Link>
       </section>
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense
+      fallback={
+        <main className="page-main">
+          <p className="section-note">Loading portfolio...</p>
+        </main>
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

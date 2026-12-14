@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ContentImage } from "@/components/site/content-image";
-import type { Project } from "@/types/portfolio";
+import type { Project, ProjectSummary } from "@/types/portfolio";
 
 type ProjectCardProps = {
-  project: Project;
+  project: Project | ProjectSummary;
 };
 
 export function ProjectCard({ project }: ProjectCardProps) {
@@ -15,20 +15,26 @@ export function ProjectCard({ project }: ProjectCardProps) {
       <article className="project-card">
         <ContentImage
           image={project.coverImage}
-          placeholderLabel={`${project.title} image placeholder`}
+          placeholderLabel={`${project.title} cover image`}
         />
         <h3>{project.title}</h3>
         <p>{project.shortDescription}</p>
-        <dl className="project-metadata">
-          <div>
-            <dt>Role</dt>
-            <dd>{project.role ?? "Role placeholder"}</dd>
-          </div>
-          <div>
-            <dt>Year</dt>
-            <dd>{project.year ?? "Year placeholder"}</dd>
-          </div>
-        </dl>
+        {project.role || project.year !== null ? (
+          <dl className="project-metadata">
+            {project.role ? (
+              <div>
+                <dt>Role</dt>
+                <dd>{project.role}</dd>
+              </div>
+            ) : null}
+            {project.year !== null ? (
+              <div>
+                <dt>Year</dt>
+                <dd>{project.year}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
       </article>
     </Link>
   );
