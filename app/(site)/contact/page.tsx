@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { ContactForm } from "@/components/site/contact-form";
 import { getProfile, getSiteSettings } from "@/lib/sanity/data";
 
 async function ContactContent() {
@@ -71,31 +72,7 @@ async function ContactContent() {
 
       <section className="page-section" aria-labelledby="contact-form-heading">
         <h2 id="contact-form-heading">Contact form</h2>
-        <p id="contact-form-note">Wireframe only; submission is not connected.</p>
-        <form className="contact-form" aria-describedby="contact-form-note">
-          <div className="form-field">
-            <label htmlFor="contact-name">Name</label>
-            <input autoComplete="name" id="contact-name" name="name" type="text" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-email">Email</label>
-            <input
-              autoComplete="email"
-              id="contact-email"
-              name="email"
-              type="email"
-            />
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-subject">Subject</label>
-            <input id="contact-subject" name="subject" type="text" />
-          </div>
-          <div className="form-field">
-            <label htmlFor="contact-message">Message</label>
-            <textarea id="contact-message" name="message" rows={6} />
-          </div>
-          <button type="button">Submit (visual only)</button>
-        </form>
+        <ContactForm />
       </section>
 
       {profile?.contact.availability ? (

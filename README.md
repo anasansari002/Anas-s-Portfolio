@@ -35,6 +35,16 @@ fixtures. Do not set these in the Production environment unless a demo
 deployment is intentional. The demo contains no testimonials or claimed
 business results.
 
+## Contact form email delivery
+
+Set `RESEND_API_KEY`, `CONTACT_EMAIL`, and `RESEND_FROM_EMAIL` in `.env.local`
+and in the server environment for deployment. `RESEND_FROM_EMAIL` must use a
+sender/domain verified with Resend. Never use a `NEXT_PUBLIC_` prefix for the
+API key. The route validates submissions, checks a honeypot, and applies a
+best-effort in-memory limit of five requests per IP per minute. The limiter is
+per server process; use a shared rate-limit service or platform-level rules if
+the deployment needs consistent limits across multiple instances.
+
 ## Sanity publish webhook
 
 Set `SANITY_WEBHOOK_SECRET` in `.env.local` for local endpoint testing and in the deployment's server environment. Generate a unique value with `openssl rand -base64 32`; use the same value in the Sanity webhook's **Secret** field. Do not use a `NEXT_PUBLIC_` prefix.
