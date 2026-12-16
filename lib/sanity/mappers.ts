@@ -6,7 +6,9 @@ import {
 import type {
   ExperienceEntriesQueryResult,
   FeaturedProjectSummariesQueryResult,
+  InsightsQueryResult,
   ProfileQueryResult,
+  PortfolioMetricsQueryResult,
   ProjectBySlugQueryResult,
   ProjectSummariesQueryResult,
   SiteSettingsQueryResult,
@@ -19,7 +21,9 @@ import type {
   ExperienceEntry,
   FeaturedProjectSummary,
   ImageAsset,
+  InsightEntry,
   Profile,
+  PortfolioMetric,
   Project,
   ProjectCaseStudy,
   ProjectSummary,
@@ -128,6 +132,15 @@ function mapProjectBlock(block: ProjectBlockResponse): CaseStudyBlock | null {
           ...(metric.context ? { context: metric.context } : {}),
         })),
       };
+    case "quoteBlock":
+      return {
+        id: block._key,
+        type: "quote",
+        quote: block.quote,
+        attribution: block.attribution,
+        role: block.role ?? null,
+        company: block.company ?? null,
+      };
     case "videoEmbedBlock":
       return {
         id: block._key,
@@ -231,6 +244,7 @@ export function mapProject(project: FullProjectResponse): Project {
     coverImage: mapImage(project.coverImage),
     category: project.category,
     industry: project.industry,
+    liveUrl: project.liveUrl,
     role: project.role,
     company: project.company,
     year: project.year,
@@ -247,6 +261,7 @@ export function mapProject(project: FullProjectResponse): Project {
     duration: project.duration,
     tools: project.tools ?? [],
     responsibilities: project.responsibilities ?? [],
+    relatedProjects: (project.relatedProjects ?? []).map(mapProjectSummary),
     caseStudy,
   };
 }
@@ -301,6 +316,9 @@ export function mapSkillEntry(
     category: skill.category,
     proficiency: skill.proficiency,
     description: skill.description,
+    serviceVisual: mapImage(skill.serviceVisual),
+    supportingContent: skill.supportingContent,
+    relatedProjects: (skill.relatedProjects ?? []).map(mapProjectSummary),
   };
 }
 
@@ -369,6 +387,31 @@ export function mapTestimonialEntry(
   };
 }
 
+export function mapPortfolioMetrics(
+  projects: PortfolioMetricsQueryResult,
+): PortfolioMetric[] {
+  return projects.flatMap((project) =>
+    (project.metrics ?? []).map((metric) => ({
+      id: `${project._id}-${metric._key}`,
+      value: metric.value,
+      label: metric.label,
+      context: metric.context ?? null,
+      projectTitle: project.title,
+    })),
+  );
+}
+
+export function mapInsight(insight: InsightsQueryResult[number]): InsightEntry {
+  return {
+    id: insight._id,
+    title: insight.title,
+    excerpt: insight.excerpt,
+    publishedAt: insight.publishedAt,
+    href: insight.href,
+    image: mapImage(insight.image),
+  };
+}
+
 export function mapSiteSettings(
   settings: SiteSettingsQueryResult,
 ): SiteSettings | null {
@@ -380,6 +423,17 @@ export function mapSiteSettings(
       id: item._key,
       label: item.label,
       href: item.href,
+    })),
+    partnerLogos: (settings.partnerLogos ?? []).flatMap((item) => {
+      const image = mapImage(item.image);
+      return image
+        ? [{ id: item._key, name: item.name, image, href: item.href }]
+        : [];
+    }),
+    faqs: (settings.faqs ?? []).map((item) => ({
+      id: item._key,
+      question: item.question,
+      answer: item.answer,
     })),
     socialLinks: (settings.socialLinks ?? []).map((item) => ({
       id: item._key,

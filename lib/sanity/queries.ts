@@ -48,6 +48,12 @@ const caseStudySectionProjection = `{
       _type == "metricsBlock" => {
         "metrics": metrics[]{_key, value, label, context}
       },
+      _type == "quoteBlock" => {
+        quote,
+        attribution,
+        role,
+        company
+      },
       _type == "videoEmbedBlock" => {
         provider,
         url,
@@ -90,6 +96,7 @@ export const projectBySlugQuery = defineQuery(`
     shortDescription,
     category,
     industry,
+    liveUrl,
     role,
     company,
     year,
@@ -99,6 +106,7 @@ export const projectBySlugQuery = defineQuery(`
     duration,
     tools,
     responsibilities,
+    "relatedProjects": relatedProjects[]-> ${projectSummaryProjection},
     "caseStudy": {
       "overview": caseStudy.overview ${caseStudySectionProjection},
       "challenge": caseStudy.challenge ${caseStudySectionProjection},
@@ -172,7 +180,10 @@ export const skillsQuery = defineQuery(`
       name,
       category,
       proficiency,
-      description
+      description,
+      "serviceVisual": serviceVisual ${imageProjection},
+      supportingContent,
+      "relatedProjects": relatedProjects[]-> ${projectSummaryProjection}
     }
   )
 `);
@@ -190,10 +201,43 @@ export const testimonialsQuery = defineQuery(`
   )
 `);
 
+export const portfolioMetricsQuery = defineQuery(`
+  *[_type == "project" && defined(slug.current)]
+    | order(year desc, title asc)[]{
+      "_id": _id,
+      title,
+      "metrics": caseStudy.impactAndOutcomes.blocks[_type == "metricsBlock"].metrics[]{
+        _key,
+        value,
+        label,
+        context
+      }
+    }
+`);
+
+export const insightsQuery = defineQuery(`
+  *[_type == "insight" && featured == true && defined(publishedAt)]
+    | order(displayOrder asc, publishedAt desc)[0...3]{
+      "_id": _id,
+      title,
+      excerpt,
+      publishedAt,
+      href,
+      "image": coverImage ${imageProjection}
+    }
+`);
+
 export const siteSettingsQuery = defineQuery(`
   *[_type == "siteSettings" && _id == "siteSettings"][0]{
     "_id": _id,
     "navigation": navigation[]{_key, label, href},
+    "partnerLogos": partnerLogos[]{
+      _key,
+      name,
+      href,
+      "image": image ${imageProjection}
+    },
+    "faqs": faqs[]{_key, question, answer},
     "socialLinks": socialLinks[]{_key, platform, url},
     "seoDefaults": seoDefaults{title, description},
     contactCtaTitle,

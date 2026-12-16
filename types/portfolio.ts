@@ -67,6 +67,14 @@ export type CaseStudyBlock =
     }
   | {
       id: string;
+      type: "quote";
+      quote: string;
+      attribution: string;
+      role: string | null;
+      company: string | null;
+    }
+  | {
+      id: string;
       type: "videoEmbed";
       provider: "youtube" | "vimeo";
       url: string;
@@ -99,6 +107,7 @@ export type Project = {
   coverImage: ImageAsset | null;
   category: string | null;
   industry: string | null;
+  liveUrl: string | null;
   role: string | null;
   company: string | null;
   year: number | null;
@@ -110,6 +119,7 @@ export type Project = {
   duration: string | null;
   tools: string[];
   responsibilities: string[];
+  relatedProjects: ProjectSummary[];
   caseStudy: ProjectCaseStudy;
 };
 
@@ -145,6 +155,9 @@ export type SkillEntry = {
   category: string;
   proficiency: number | null;
   description: string | null;
+  serviceVisual?: ImageAsset | null;
+  supportingContent?: string | null;
+  relatedProjects?: ProjectSummary[];
 };
 
 export type Profile = {
@@ -194,6 +207,36 @@ export type TestimonialEntry = {
   image: ImageAsset | null;
 };
 
+export type PortfolioMetric = {
+  id: string;
+  value: string;
+  label: string;
+  context: string | null;
+  projectTitle: string;
+};
+
+export type InsightEntry = {
+  id: string;
+  title: string;
+  excerpt: string;
+  publishedAt: string;
+  href: string;
+  image: ImageAsset | null;
+};
+
+export type FaqEntry = {
+  id: string;
+  question: string;
+  answer: string;
+};
+
+export type PartnerLogoEntry = {
+  id: string;
+  name: string;
+  image: ImageAsset;
+  href: string | null;
+};
+
 export type SocialPlatform =
   | "LinkedIn"
   | "Behance"
@@ -205,6 +248,8 @@ export type SocialPlatform =
 export type SiteSettings = {
   id: string;
   navigation: { id: string; label: string; href: string }[];
+  partnerLogos: PartnerLogoEntry[];
+  faqs: FaqEntry[];
   socialLinks: {
     id: string;
     platform: SocialPlatform;

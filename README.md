@@ -18,7 +18,29 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load Manrope.
+
+## Sanity Studio deployment
+
+The Studio is available at `/studio` in the Next.js app and deploys with the
+site. A separate Sanity-hosted Studio is optional; to publish one at a
+`*.sanity.studio` URL, configure the project ID and dataset in the environment,
+then run:
+
+```bash
+npx sanity login
+npx sanity deploy
+```
+
+## Portfolio content
+
+Public pages query published Sanity documents through server-side data accessors.
+Projects use the fixed case-study sections and supported content blocks defined
+in the Studio schema; section visibility controls whether optional content is
+shown. Project live URLs and related-project references are optional. Homepage
+metrics come from project outcome blocks, testimonials from the Profile
+references, and Insights from published Insight documents. Empty optional
+sections are omitted rather than filled with demo claims.
 
 ## Temporary demo preview
 
@@ -58,7 +80,7 @@ In Sanity project settings, create a webhook with:
 - **Filter:**
 
   ```groq
-  coalesce(after()._type, before()._type) in ["project", "profile", "experience", "skill", "testimonial", "siteSettings"]
+  coalesce(after()._type, before()._type) in ["project", "profile", "experience", "skill", "testimonial", "insight", "siteSettings"]
   ```
 
 - **Projection:**

@@ -7,6 +7,7 @@ export const SANITY_CACHE_TAGS = {
   experience: `${SANITY_TAG_PREFIX}:experience`,
   skills: `${SANITY_TAG_PREFIX}:skills`,
   testimonials: `${SANITY_TAG_PREFIX}:testimonials`,
+  insights: `${SANITY_TAG_PREFIX}:insights`,
   siteSettings: `${SANITY_TAG_PREFIX}:site-settings`,
 } as const;
 

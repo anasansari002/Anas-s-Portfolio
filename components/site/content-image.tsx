@@ -1,18 +1,21 @@
+import Image from "next/image";
 import type { ImageAsset } from "@/types/portfolio";
 
 type ContentImageProps = {
   image: ImageAsset | null;
   placeholderLabel: string;
   className?: string;
+  sizes?: string;
+  priority?: boolean;
 };
 
 export function ContentImage({
   image,
   placeholderLabel,
   className = "",
+  sizes = "(min-width: 82rem) 50vw, 100vw",
+  priority = false,
 }: ContentImageProps) {
-  const imageClassName = ["content-image", className].filter(Boolean).join(" ");
-
   if (!image) {
     const placeholderClassName = ["wireframe-image", className]
       .filter(Boolean)
@@ -30,9 +33,17 @@ export function ContentImage({
   }
 
   return (
-    <figure className={imageClassName}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={image.src} alt={image.alt} />
+    <figure className={["content-image", className].filter(Boolean).join(" ")}>
+      <div className="content-image__frame">
+        <Image
+          src={image.src}
+          alt={image.alt}
+          fill
+          sizes={sizes}
+          priority={priority}
+          unoptimized={image.src.startsWith("data:")}
+        />
+      </div>
       {image.caption ? <figcaption>{image.caption}</figcaption> : null}
     </figure>
   );

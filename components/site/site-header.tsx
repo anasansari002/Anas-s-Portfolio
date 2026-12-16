@@ -1,32 +1,44 @@
 import Link from "next/link";
 
+import { MobileNavigation } from "@/components/site/mobile-navigation";
 import { DEFAULT_SITE_NAVIGATION } from "@/components/site/site-navigation";
-import type { Profile, SiteSettings } from "@/types/portfolio";
+import type { SiteSettings } from "@/types/portfolio";
 
 type SiteHeaderProps = {
-  profile: Profile | null;
   settings: SiteSettings | null;
 };
 
-export function SiteHeader({ profile, settings }: SiteHeaderProps) {
-  const navigation = settings?.navigation.length
-    ? settings.navigation
-    : DEFAULT_SITE_NAVIGATION;
+export function SiteHeader({ settings }: SiteHeaderProps) {
+  const configuredNavigation = settings?.navigation ?? [];
+  const navigation = [
+    ...DEFAULT_SITE_NAVIGATION.map(
+      (item) =>
+        configuredNavigation.find((configured) => configured.href === item.href) ??
+        item,
+    ),
+    ...configuredNavigation.filter(
+      (configured) =>
+        !DEFAULT_SITE_NAVIGATION.some((item) => item.href === configured.href),
+    ),
+  ];
 
   return (
     <header className="site-header">
-      <Link className="site-brand" href="/">
-        {profile?.name || "Portfolio"}
-      </Link>
-      <nav aria-label="Primary navigation">
-        <ul className="site-nav-list">
-          {navigation.map((item) => (
-            <li key={item.id}>
-              <Link href={item.href}>{item.label}</Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="site-header__inner page-container">
+        <Link className="site-brand" href="/" aria-label="MIGO home">
+          MIGO
+        </Link>
+        <MobileNavigation navigation={navigation} />
+        <Link
+          className="action-link action-link--primary site-header__cta"
+          href="/contact"
+        >
+          <span>Let&apos;s talk</span>
+          <span className="action-link__arrow" aria-hidden="true">
+            ↗
+          </span>
+        </Link>
+      </div>
     </header>
   );
 }

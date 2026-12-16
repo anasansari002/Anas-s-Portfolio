@@ -299,6 +299,55 @@ export const socialLink = defineType({
   },
 });
 
+export const faqItem = defineType({
+  name: "faqItem",
+  title: "FAQ item",
+  type: "object",
+  fields: [
+    defineField({
+      name: "question",
+      title: "Question",
+      type: "string",
+      validation: (Rule) => Rule.required().min(1).max(180),
+    }),
+    defineField({
+      name: "answer",
+      title: "Answer",
+      type: "text",
+      rows: 4,
+      validation: (Rule) => Rule.required().min(1).max(1200),
+    }),
+  ],
+  preview: { select: { title: "question" } },
+});
+
+export const partnerLogo = defineType({
+  name: "partnerLogo",
+  title: "Partner logo",
+  type: "object",
+  fields: [
+    defineField({
+      name: "name",
+      title: "Organization name",
+      type: "string",
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
+      name: "image",
+      title: "Logo",
+      type: "imageWithAlt",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "href",
+      title: "Website URL",
+      type: "url",
+      validation: (Rule) => Rule.uri({ scheme: ["https"] }),
+    }),
+  ],
+  preview: { select: { title: "name", media: "image" } },
+});
+
 export const navigationItem = defineType({
   name: "navigationItem",
   title: "Navigation item",

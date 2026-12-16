@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { SANITY_CACHE_TAGS, projectSlugCacheTag } from "../lib/sanity/cache-tags.ts";
-import { validateFeaturedProjects } from "../lib/sanity/featured-projects.ts";
+import {
+  resolveFeaturedProjects,
+  validateFeaturedProjects,
+} from "../lib/sanity/featured-projects.ts";
 import { getSanityRevalidationTags } from "../lib/sanity/revalidation.ts";
 import type {
   FeaturedProjectSummary,
@@ -40,6 +43,30 @@ test("accepts six unique published featured projects in editorial order", () => 
       references.map(({ referenceId }) => referenceId),
     );
   }
+});
+
+test("falls back to all published projects when featured projects are missing", async () => {
+  const projects = [projectSummary("published-project")];
+  const result = await resolveFeaturedProjects([], async () => projects);
+
+  assert.deepEqual(result.projects, projects);
+  assert.equal(result.validation.valid, false);
+});
+
+test("preserves configured featured order without loading fallback projects", async () => {
+  const references = validFeaturedReferences();
+  let fallbackLoaded = false;
+  const result = await resolveFeaturedProjects(references, async () => {
+    fallbackLoaded = true;
+    return [];
+  });
+
+  assert.equal(result.validation.valid, true);
+  assert.equal(fallbackLoaded, false);
+  assert.deepEqual(
+    result.projects.map(({ id }) => id),
+    references.map(({ referenceId }) => referenceId),
+  );
 });
 
 test("rejects a featured list with fewer than six references", () => {
@@ -141,6 +168,9 @@ test("invalidates the corresponding cache for each related document", () => {
   ]);
   assert.deepEqual(getSanityRevalidationTags({ documentType: "testimonial" }), [
     SANITY_CACHE_TAGS.testimonials,
+  ]);
+  assert.deepEqual(getSanityRevalidationTags({ documentType: "insight" }), [
+    SANITY_CACHE_TAGS.insights,
   ]);
   assert.deepEqual(getSanityRevalidationTags({ documentType: "siteSettings" }), [
     SANITY_CACHE_TAGS.siteSettings,

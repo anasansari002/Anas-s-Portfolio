@@ -6,16 +6,16 @@ import { getProfile, getSiteSettings } from "@/lib/sanity/data";
 import { isDemoContentEnabled } from "@/lib/sanity/demo-mode";
 
 async function SiteHeaderData() {
-  const [profile, settings] = await Promise.all([
-    getProfile(),
-    getSiteSettings(),
-  ]);
-  return <SiteHeader profile={profile} settings={settings} />;
+  const settings = await getSiteSettings();
+  return <SiteHeader settings={settings} />;
 }
 
 async function SiteFooterData() {
-  const settings = await getSiteSettings();
-  return <SiteFooter settings={settings} />;
+  const [settings, profile] = await Promise.all([
+    getSiteSettings(),
+    getProfile(),
+  ]);
+  return <SiteFooter settings={settings} profile={profile} />;
 }
 
 export default function SiteLayout({
@@ -23,7 +23,7 @@ export default function SiteLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="site-layout">
-      <Suspense fallback={<SiteHeader profile={null} settings={null} />}>
+      <Suspense fallback={<SiteHeader settings={null} />}>
         <SiteHeaderData />
       </Suspense>
       {isDemoContentEnabled() ? (
@@ -34,7 +34,7 @@ export default function SiteLayout({
         </aside>
       ) : null}
       {children}
-      <Suspense fallback={<SiteFooter settings={null} />}>
+      <Suspense fallback={<SiteFooter settings={null} profile={null} />}>
         <SiteFooterData />
       </Suspense>
     </div>

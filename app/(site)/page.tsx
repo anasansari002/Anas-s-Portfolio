@@ -1,10 +1,18 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { ExperienceTimeline } from "@/components/site/experience-timeline";
-import { ProjectCard } from "@/components/site/project-card";
+
+import { ContactCTA } from "@/components/site/contact-cta";
+import { LogoStrip } from "@/components/site/logo-strip";
+import { HeroSection } from "@/components/site/sections/hero-section";
+import { CapabilitiesSection } from "@/components/site/sections/capabilities-section";
+import { InsightsSection } from "@/components/site/sections/insights-section";
+import { MetricsSection } from "@/components/site/sections/metrics-section";
+import { ProcessSection } from "@/components/site/sections/process-section";
+import { SelectedWorkSection } from "@/components/site/sections/selected-work-section";
+import { TestimonialsSection } from "@/components/site/sections/testimonials-section";
 import {
-  getExperienceEntries,
   getFeaturedProjectSummaries,
+  getInsights,
+  getPortfolioMetrics,
   getProfile,
   getSiteSettings,
   getSkills,
@@ -13,145 +21,37 @@ import {
 
 async function HomeContent() {
   const [
-    featuredReferences,
-    experiences,
+    projects,
     profile,
-    settings,
     skills,
+    metrics,
     testimonials,
+    insights,
+    settings,
   ] = await Promise.all([
     getFeaturedProjectSummaries(),
-    getExperienceEntries(),
     getProfile(),
-    getSiteSettings(),
     getSkills(),
+    getPortfolioMetrics(),
     getTestimonials(),
+    getInsights(),
+    getSiteSettings(),
   ]);
 
-  const approach = profile?.designApproach ?? [];
-  const principles = profile?.workingPrinciples ?? [];
-
   return (
-    <main className="page-main">
-      <header className="page-intro">
-        {profile?.name ? <p>{profile.name}</p> : null}
-        <h1>{profile?.professionalTitle || "Product Designer"}</h1>
-        {profile?.introduction ? (
-          <p>{profile.introduction}</p>
-        ) : (
-          <p className="section-note">
-            Profile introduction is not available yet.
-          </p>
-        )}
-        <div className="hero-actions">
-          <Link href="#selected-work">View selected work</Link>
-          <Link href="/contact">Get in touch</Link>
-        </div>
-      </header>
-
-      <section
-        className="page-section"
-        id="selected-work"
-        aria-labelledby="selected-work-heading"
-      >
-        <h2 id="selected-work-heading">Selected work</h2>
-        {featuredReferences ? (
-          <ul className="project-grid">
-            {featuredReferences.map((project) => (
-              <li key={project.id}>
-                <ProjectCard project={project} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="section-note">Selected work is not available yet.</p>
-        )}
-      </section>
-
-      <section className="page-section" aria-labelledby="expertise-heading">
-        <h2 id="expertise-heading">Expertise and capabilities</h2>
-        {skills.length ? (
-          <ul className="capability-list">
-            {skills.map((skill) => (
-              <li key={skill.id}>
-                <strong>{skill.name}</strong>
-                {skill.description ? <p>{skill.description}</p> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="section-note">No capabilities are published yet.</p>
-        )}
-      </section>
-
-      <section className="page-section" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Professional experience</h2>
-        <ExperienceTimeline entries={experiences} />
-      </section>
-
-      <section className="page-section" aria-labelledby="approach-heading">
-        <h2 id="approach-heading">Design approach and working process</h2>
-        {approach.length ? (
-          <ol className="approach-list">
-            {approach.map((item) => (
-              <li key={item.id}>
-                <strong>{item.title}</strong>
-                <p>{item.description}</p>
-              </li>
-            ))}
-          </ol>
-        ) : null}
-        {principles.length ? (
-          <ul className="approach-list">
-            {principles.map((item) => (
-              <li key={item.id}>
-                <strong>{item.title}</strong>
-                <p>{item.description}</p>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {!approach.length && !principles.length ? (
-          <p className="section-note">
-            Design approach information is not available yet.
-          </p>
-        ) : null}
-      </section>
-
-      <section
-        className="page-section optional-section"
-        aria-labelledby="testimonials-heading"
-      >
-        <p className="optional-note">Optional section</p>
-        <h2 id="testimonials-heading">Testimonials</h2>
-        {testimonials.length ? (
-          testimonials.map((testimonial) => (
-            <blockquote key={testimonial.id}>
-              <p>{testimonial.quote}</p>
-              <footer>
-                {testimonial.person}, {testimonial.position},{" "}
-                {testimonial.company}
-              </footer>
-            </blockquote>
-          ))
-        ) : (
-          <p className="section-note">No testimonials are published.</p>
-        )}
-      </section>
-
-      <section className="page-section" aria-labelledby="contact-heading">
-        <h2 id="contact-heading">
-          {settings?.contactCtaTitle || "Contact"}
-        </h2>
-        {settings?.contactCtaDescription ? (
-          <p>{settings.contactCtaDescription}</p>
-        ) : (
-          <p className="section-note">
-            Contact information is not available yet.
-          </p>
-        )}
-        <Link href="/contact">Get in touch</Link>
-      </section>
+    <main className="home-page">
+      <HeroSection profile={profile} projects={projects} />
+      <LogoStrip logos={settings?.partnerLogos ?? []} />
+      <CapabilitiesSection skills={skills} />
+      <ProcessSection
+        items={profile?.designApproach ?? []}
+        principles={profile?.workingPrinciples ?? []}
+      />
+      <SelectedWorkSection projects={projects} />
+      <MetricsSection metrics={metrics} />
+      <TestimonialsSection testimonials={testimonials} />
+      <InsightsSection insights={insights} />
+      <ContactCTA settings={settings} />
     </main>
   );
 }
@@ -160,8 +60,10 @@ export default function Home() {
   return (
     <Suspense
       fallback={
-        <main className="page-main">
-          <p className="section-note">Loading portfolio...</p>
+        <main className="home-page">
+          <div className="page-container loading-shell">
+            <p className="section-note">Loading portfolio...</p>
+          </div>
         </main>
       }
     >

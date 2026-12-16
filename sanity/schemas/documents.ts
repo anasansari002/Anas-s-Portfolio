@@ -53,6 +53,22 @@ function validateUniqueReferences(value: unknown) {
   return true;
 }
 
+function validateRelatedProjectReferences(value: unknown, documentId?: string) {
+  const uniqueValidation = validateUniqueReferences(value);
+  if (uniqueValidation !== true) return uniqueValidation;
+  if (!Array.isArray(value)) return true;
+
+  const currentId = documentId?.replace(/^drafts\./, "");
+  if (
+    currentId &&
+    value.some((reference) => referenceId(reference) === currentId)
+  ) {
+    return "A project cannot reference itself.";
+  }
+
+  return true;
+}
+
 function validateUniqueSocialPlatforms(value: unknown) {
   if (!Array.isArray(value)) return true;
 
@@ -138,6 +154,12 @@ export const project = defineType({
       validation: (Rule) => Rule.required().min(1),
     }),
     defineField({
+      name: "liveUrl",
+      title: "Live project URL",
+      type: "url",
+      validation: (Rule) => Rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
       name: "role",
       title: "Role",
       type: "string",
@@ -198,6 +220,23 @@ export const project = defineType({
       title: "Responsibilities",
       type: "array",
       of: [defineArrayMember({ type: "string" })],
+    }),
+    defineField({
+      name: "relatedProjects",
+      title: "Related projects",
+      description: "Optional published projects to show at the end of this case study.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "project" }],
+          options: { disableNew: true },
+        }),
+      ],
+      validation: (Rule) =>
+        Rule.custom((value, context) =>
+          validateRelatedProjectReferences(value, context.document?._id),
+        ),
     }),
     defineField({
       name: "seo",
@@ -449,6 +488,33 @@ export const skill = defineType({
       type: "text",
       rows: 3,
     }),
+    defineField({
+      name: "serviceVisual",
+      title: "Service visual",
+      description: "Optional image used when this skill is featured as a service.",
+      type: "imageWithAlt",
+    }),
+    defineField({
+      name: "supportingContent",
+      title: "Service details",
+      description: "Optional longer explanation shown on the Services page.",
+      type: "text",
+      rows: 5,
+    }),
+    defineField({
+      name: "relatedProjects",
+      title: "Related projects",
+      description: "Optional published projects connected to this capability.",
+      type: "array",
+      of: [
+        defineArrayMember({
+          type: "reference",
+          to: [{ type: "project" }],
+          options: { disableNew: true },
+        }),
+      ],
+      validation: (Rule) => Rule.custom(validateUniqueReferences),
+    }),
   ],
   preview: {
     select: { title: "name", subtitle: "category" },
@@ -493,6 +559,62 @@ export const testimonial = defineType({
   ],
   preview: {
     select: { title: "person", subtitle: "company", media: "image" },
+  },
+});
+
+export const insight = defineType({
+  name: "insight",
+  title: "Insight",
+  type: "document",
+  fields: [
+    defineField({
+      name: "title",
+      title: "Title",
+      type: "string",
+      validation: (Rule) => Rule.required().min(1).max(120),
+    }),
+    defineField({
+      name: "excerpt",
+      title: "Excerpt",
+      type: "text",
+      rows: 3,
+      validation: (Rule) => Rule.required().min(1).max(320),
+    }),
+    defineField({
+      name: "coverImage",
+      title: "Cover image",
+      type: "imageWithAlt",
+    }),
+    defineField({
+      name: "publishedAt",
+      title: "Publication date",
+      type: "date",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "href",
+      title: "Article URL",
+      type: "url",
+      validation: (Rule) => Rule.required().uri({ scheme: ["https"] }),
+    }),
+    defineField({
+      name: "featured",
+      title: "Featured on the website",
+      type: "boolean",
+      initialValue: false,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "displayOrder",
+      title: "Display order",
+      description: "Lower numbers appear first among featured insights.",
+      type: "number",
+      initialValue: 0,
+      validation: (Rule) => Rule.required().integer().min(0),
+    }),
+  ],
+  preview: {
+    select: { title: "title", subtitle: "publishedAt", media: "coverImage" },
   },
 });
 
@@ -551,6 +673,20 @@ export const siteSettings = defineType({
       type: "array",
       of: [defineArrayMember({ type: "navigationItem" })],
       validation: (Rule) => Rule.unique(),
+    }),
+    defineField({
+      name: "partnerLogos",
+      title: "Partner logos",
+      description: "Only add organizations Anas has permission to represent.",
+      type: "array",
+      of: [defineArrayMember({ type: "partnerLogo" })],
+    }),
+    defineField({
+      name: "faqs",
+      title: "Services FAQs",
+      description: "Questions appear in the order entered.",
+      type: "array",
+      of: [defineArrayMember({ type: "faqItem" })],
     }),
     defineField({
       name: "socialLinks",

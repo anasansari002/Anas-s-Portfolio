@@ -41,6 +41,9 @@ export function getSanityRevalidationTags(
     case "testimonial":
       add(SANITY_CACHE_TAGS.testimonials);
       break;
+    case "insight":
+      add(SANITY_CACHE_TAGS.insights);
+      break;
     case "siteSettings":
       add(
         SANITY_CACHE_TAGS.siteSettings,

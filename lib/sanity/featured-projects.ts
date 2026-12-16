@@ -12,6 +12,11 @@ export type FeaturedProjectsValidation =
       unresolvedReferenceIds: string[];
     };
 
+export type FeaturedProjectsResolution = {
+  projects: ProjectSummary[];
+  validation: FeaturedProjectsValidation;
+};
+
 export function validateFeaturedProjects(
   references: readonly FeaturedProjectSummary[],
 ): FeaturedProjectsValidation {
@@ -60,4 +65,18 @@ export function validateFeaturedProjects(
   }
 
   return { valid: true, projects };
+}
+
+export async function resolveFeaturedProjects(
+  references: readonly FeaturedProjectSummary[],
+  getFallbackProjects: () => Promise<ProjectSummary[]>,
+): Promise<FeaturedProjectsResolution> {
+  const validation = validateFeaturedProjects(references);
+
+  return {
+    projects: validation.valid
+      ? validation.projects
+      : await getFallbackProjects(),
+    validation,
+  };
 }

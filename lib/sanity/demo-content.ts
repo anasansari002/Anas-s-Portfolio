@@ -2,6 +2,8 @@ import type { PortableTextBlock } from "@portabletext/react";
 import type {
   ExperienceEntry,
   ImageAsset,
+  InsightEntry,
+  PortfolioMetric,
   Profile,
   Project,
   ProjectCaseStudy,
@@ -340,6 +342,7 @@ export const DEMO_PROJECTS: Project[] = projectDrafts.map(
     coverImage: demoImage(draft.title, 24 + projectIndex * 42),
     category: draft.category,
     industry: "Fictional digital service",
+    liveUrl: null,
     role: "Demo product designer",
     company: "Fictional concept - not client work",
     year: 2025,
@@ -354,6 +357,7 @@ export const DEMO_PROJECTS: Project[] = projectDrafts.map(
       "Sample product framing",
       "Illustrative interaction design",
     ],
+    relatedProjects: [],
     caseStudy: createDemoCaseStudy(draft.title, projectIndex),
   }),
 );
@@ -379,6 +383,21 @@ export const DEMO_PROJECT_SUMMARIES: ProjectSummary[] = DEMO_PROJECTS.map(
     year,
   }),
 );
+
+export const DEMO_PROJECT_METRICS: PortfolioMetric[] = DEMO_PROJECTS.flatMap(
+  (project) =>
+    project.caseStudy.impact.blocks.flatMap((block) =>
+      block.type === "metrics"
+        ? block.metrics.map((metric) => ({
+            ...metric,
+            context: metric.context ?? null,
+            projectTitle: project.title,
+          }))
+        : [],
+    ),
+);
+
+export const DEMO_INSIGHTS: InsightEntry[] = [];
 
 export const DEMO_PROFILE: Profile = {
   id: "demo-profile",
@@ -486,10 +505,12 @@ export const DEMO_SITE_SETTINGS: SiteSettings = {
   id: "demo-site-settings",
   navigation: [
     { id: "demo-nav-home", label: "Home", href: "/" },
-    { id: "demo-nav-work", label: "Work", href: "/work" },
-    { id: "demo-nav-about", label: "About", href: "/about" },
-    { id: "demo-nav-contact", label: "Contact", href: "/contact" },
+    { id: "demo-nav-services", label: "Services", href: "/services" },
+    { id: "demo-nav-work", label: "Projects", href: "/work" },
+    { id: "demo-nav-about", label: "About Us", href: "/about" },
   ],
+  partnerLogos: [],
+  faqs: [],
   socialLinks: [],
   seoDefaults: {
     title: "Demo Portfolio Preview",

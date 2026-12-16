@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 import { ContentImage } from "@/components/site/content-image";
+import { ImageGallery } from "@/components/site/case-study/image-gallery";
+import { Metric } from "@/components/site/metric";
+import { SectionHeading } from "@/components/site/ui";
 import { PortableTextRenderer } from "@/components/sanity/portable-text-renderer";
 import type {
   CaseStudyBlock,
@@ -137,32 +140,29 @@ function renderBlock(block: CaseStudyBlock): ReactNode {
       );
     case "imageGallery":
       return (
-        <figure className="case-study-gallery" key={block.id}>
-          <div className="case-study-gallery-grid">
-            {block.images.map((image, index) => (
-              <ContentImage
-                key={`${block.id}-${index}`}
-                image={image}
-                placeholderLabel={image.alt || "Gallery image placeholder"}
-              />
-            ))}
-          </div>
-          {block.caption ? <figcaption>{block.caption}</figcaption> : null}
-        </figure>
+        <ImageGallery
+          key={block.id}
+          images={block.images}
+          caption={block.caption}
+        />
       );
     case "metrics":
       return (
-        <dl className="case-study-metrics" key={block.id}>
-          {block.metrics.map((metric) => (
-            <div key={metric.id}>
-              <dt>{metric.label}</dt>
-              <dd>
-                {metric.value}
-                {metric.context ? <p>{metric.context}</p> : null}
-              </dd>
-            </div>
+        <div className="metrics-grid case-study-metrics" key={block.id}>
+          {block.metrics.map((metric, index) => (
+            <Metric key={metric.id} metric={metric} index={index} dark />
           ))}
-        </dl>
+        </div>
+      );
+    case "quote":
+      return (
+        <figure className="case-study-quote" key={block.id}>
+          <blockquote>{block.quote}</blockquote>
+          <figcaption>
+            <strong>{block.attribution}</strong>
+            {[block.role, block.company].filter(Boolean).join(" · ")}
+          </figcaption>
+        </figure>
       );
     case "videoEmbed": {
       const embedUrl = getVideoEmbedUrl(block);
@@ -225,7 +225,10 @@ export function CaseStudySection({
   id,
   section,
 }: CaseStudySectionProps) {
-  if (!section.visible) {
+  if (
+    !section.visible ||
+    (!section.introduction && section.blocks.length === 0)
+  ) {
     return null;
   }
 
@@ -234,7 +237,7 @@ export function CaseStudySection({
       className="page-section case-study-section"
       aria-labelledby={`${id}-heading`}
     >
-      <h2 id={`${id}-heading`}>{section.heading}</h2>
+      <SectionHeading title={section.heading} headingId={`${id}-heading`} />
       <div className="case-study-section-content">
         {section.introduction ? <p>{section.introduction}</p> : null}
         {section.blocks.map(renderBlock)}

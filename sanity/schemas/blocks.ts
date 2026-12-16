@@ -183,6 +183,40 @@ export const metricsBlock = defineType({
   ],
 });
 
+export const quoteBlock = defineType({
+  name: "quoteBlock",
+  title: "Attributed quote",
+  type: "object",
+  fields: [
+    defineField({
+      name: "quote",
+      title: "Quote",
+      type: "text",
+      rows: 4,
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
+      name: "attribution",
+      title: "Attribution",
+      type: "string",
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
+      name: "role",
+      title: "Role",
+      type: "string",
+    }),
+    defineField({
+      name: "company",
+      title: "Company",
+      type: "string",
+    }),
+  ],
+  preview: {
+    select: { title: "attribution", subtitle: "quote" },
+  },
+});
+
 export const videoEmbedBlock = defineType({
   name: "videoEmbedBlock",
   title: "Video embed",
@@ -316,6 +350,7 @@ export const caseStudyContentBlockTypes = [
   imageBlock,
   imageGalleryBlock,
   metricsBlock,
+  quoteBlock,
   videoEmbedBlock,
   prototypeEmbedBlock,
 ] as const;

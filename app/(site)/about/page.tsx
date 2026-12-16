@@ -1,167 +1,164 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { ExperienceTimeline } from "@/components/site/experience-timeline";
+
 import { PortableTextRenderer } from "@/components/sanity/portable-text-renderer";
+import { ContactCTA } from "@/components/site/contact-cta";
+import { ExperienceTimeline } from "@/components/site/experience-timeline";
+import { CapabilitiesSection } from "@/components/site/sections/capabilities-section";
+import { InsightsSection } from "@/components/site/sections/insights-section";
+import { MetricsSection } from "@/components/site/sections/metrics-section";
+import { PrinciplesSection } from "@/components/site/sections/principles-section";
+import { ProfileHero } from "@/components/site/sections/profile-hero";
+import { TestimonialsSection } from "@/components/site/sections/testimonials-section";
+import {
+  ActionLink,
+  PageContainer,
+  SectionHeading,
+} from "@/components/site/ui";
 import {
   getExperienceEntries,
+  getInsights,
+  getPortfolioMetrics,
   getProfile,
   getSiteSettings,
   getSkills,
+  getTestimonials,
 } from "@/lib/sanity/data";
 
 async function AboutContent() {
-  const [profile, experiences, skills, settings] = await Promise.all([
+  const [
+    profile,
+    experiences,
+    skills,
+    metrics,
+    testimonials,
+    insights,
+    settings,
+  ] = await Promise.all([
     getProfile(),
     getExperienceEntries(),
     getSkills(),
+    getPortfolioMetrics(),
+    getTestimonials(),
+    getInsights(),
     getSiteSettings(),
   ]);
 
   return (
-    <main className="page-main">
-      <header className="page-intro">
-        <h1>About</h1>
-        {profile?.professionalTitle ? <p>{profile.professionalTitle}</p> : null}
-        {profile?.introduction ? (
-          <p>{profile.introduction}</p>
-        ) : (
-          <p className="section-note">
-            Profile introduction is not available yet.
-          </p>
-        )}
-      </header>
-
-      <section className="page-section" aria-labelledby="background-heading">
-        <h2 id="background-heading">Professional background</h2>
-        {profile?.biography.length ? (
-          <PortableTextRenderer value={profile.biography} />
-        ) : (
-          <p className="section-note">
-            Professional background information is not available yet.
-          </p>
-        )}
+    <main className="about-page">
+      <ProfileHero profile={profile} />
+      <section className="about-background">
+        <PageContainer>
+          <SectionHeading
+            eyebrow="Background"
+            title="A designer focused on solving the right problems"
+          />
+          {profile?.biography.length ? (
+            <div className="about-background__copy">
+              <PortableTextRenderer value={profile.biography} />
+            </div>
+          ) : (
+            <p className="section-note">
+              Professional background details will appear here when published
+              in Sanity.
+            </p>
+          )}
+        </PageContainer>
       </section>
-
-      <section className="page-section" aria-labelledby="experience-heading">
-        <h2 id="experience-heading">Experience</h2>
-        <ExperienceTimeline entries={experiences} />
+      <MetricsSection metrics={metrics} />
+      <PrinciplesSection principles={profile?.workingPrinciples ?? []} />
+      <section className="experience-section">
+        <PageContainer>
+          <SectionHeading eyebrow="Experience" title="Experience and journey" />
+          {experiences.length ? (
+            <ExperienceTimeline entries={experiences} />
+          ) : (
+            <p className="section-note">
+              No experience entries are published yet.
+            </p>
+          )}
+        </PageContainer>
       </section>
-
-      <section className="page-section" aria-labelledby="expertise-heading">
-        <h2 id="expertise-heading">Expertise and skills</h2>
-        {skills.length ? (
-          <ul className="capability-list">
-            {skills.map((skill) => (
-              <li key={skill.id}>
-                <strong>{skill.name}</strong>
-                <p>{skill.category}</p>
-                {skill.description ? <p>{skill.description}</p> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="section-note">No skills are published yet.</p>
-        )}
+      <CapabilitiesSection skills={skills} />
+      <section className="education-section">
+        <PageContainer>
+          <SectionHeading
+            eyebrow="More about me"
+            title="Education, tools, and credentials"
+          />
+          {profile?.education.length || profile?.certifications.length ? (
+            <div className="profile-details-grid">
+              {profile.education.length ? (
+                <section aria-labelledby="education-heading">
+                  <h3 id="education-heading">Education</h3>
+                  <ul className="profile-details-list">
+                    {profile.education.map((entry) => (
+                      <li key={entry.id}>
+                        <strong>{entry.qualification}</strong>
+                        <p>
+                          {entry.institution} · {entry.fieldOfStudy} ·{" "}
+                          {entry.startYear} –{" "}
+                          {entry.currentlyStudying
+                            ? "Present"
+                            : entry.endYear ?? ""}
+                        </p>
+                        {entry.description ? <p>{entry.description}</p> : null}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+              {profile.certifications.length ? (
+                <section aria-labelledby="certifications-heading">
+                  <h3 id="certifications-heading">Certifications</h3>
+                  <ul className="profile-details-list">
+                    {profile.certifications.map((entry) => (
+                      <li key={entry.id}>
+                        <strong>{entry.name}</strong>
+                        <p>
+                          {entry.issuingOrganization} · {entry.issueDate}
+                          {entry.expiryDate ? ` – ${entry.expiryDate}` : ""}
+                        </p>
+                        {entry.credentialUrl ? (
+                          <a
+                            href={entry.credentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            View credential
+                          </a>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+            </div>
+          ) : (
+            <p className="section-note">
+              Education and certification details will appear here when
+              published in Sanity.
+            </p>
+          )}
+          {profile?.tools.length ? (
+            <ul className="profile-tools" aria-label="Design tools">
+              {profile.tools.map((tool) => (
+                <li key={tool.id}>
+                  {tool.name}
+                  {tool.category ? <span>{tool.category}</span> : null}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {profile?.cvUrl ? (
+            <ActionLink href={profile.cvUrl} variant="outline" arrow>
+              View CV
+            </ActionLink>
+          ) : null}
+        </PageContainer>
       </section>
-
-      <section className="page-section" aria-labelledby="tools-heading">
-        <h2 id="tools-heading">Tools</h2>
-        {profile?.tools.length ? (
-          <ul className="capability-list">
-            {profile.tools.map((tool) => (
-              <li key={tool.id}>
-                <strong>{tool.name}</strong>
-                {tool.category ? <p>{tool.category}</p> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="section-note">No tools are published yet.</p>
-        )}
-      </section>
-
-      <section className="page-section" aria-labelledby="education-heading">
-        <h2 id="education-heading">Education and certifications</h2>
-        {profile?.education.length ? (
-          <ul className="capability-list">
-            {profile.education.map((entry) => (
-              <li key={entry.id}>
-                <strong>{entry.qualification}</strong>
-                <p>
-                  {entry.institution} · {entry.fieldOfStudy} ·{" "}
-                  {entry.startYear} –{" "}
-                  {entry.currentlyStudying
-                    ? "Present"
-                    : entry.endYear ?? ""}
-                </p>
-                {entry.description ? <p>{entry.description}</p> : null}
-                {entry.credentialUrl ? (
-                  <a
-                    href={entry.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View credential
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {profile?.certifications.length ? (
-          <ul className="capability-list">
-            {profile.certifications.map((entry) => (
-              <li key={entry.id}>
-                <strong>{entry.name}</strong>
-                <p>
-                  {entry.issuingOrganization} · {entry.issueDate}
-                  {entry.expiryDate ? ` – ${entry.expiryDate}` : ""}
-                </p>
-                {entry.credentialId ? <p>{entry.credentialId}</p> : null}
-                {entry.credentialUrl ? (
-                  <a
-                    href={entry.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    View credential
-                  </a>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {!profile?.education.length && !profile?.certifications.length ? (
-          <p className="section-note">
-            Education and certification information is not available yet.
-          </p>
-        ) : null}
-      </section>
-
-      <section className="page-section" aria-labelledby="cv-heading">
-        <h2 id="cv-heading">CV</h2>
-        {profile?.cvUrl ? (
-          <a href={profile.cvUrl} target="_blank" rel="noopener noreferrer">
-            Download CV
-          </a>
-        ) : (
-          <p className="section-note">CV is not available yet.</p>
-        )}
-      </section>
-
-      <section className="page-section" aria-labelledby="contact-heading">
-        <h2 id="contact-heading">
-          {settings?.contactCtaTitle || "Get in touch"}
-        </h2>
-        {settings?.contactCtaDescription ? (
-          <p>{settings.contactCtaDescription}</p>
-        ) : (
-          <p className="section-note">
-            Contact information is not available yet.
-          </p>
-        )}
-        <Link href="/contact">Get in touch</Link>
-      </section>
+      <TestimonialsSection testimonials={testimonials} />
+      <InsightsSection insights={insights} />
+      <ContactCTA settings={settings} />
     </main>
   );
 }

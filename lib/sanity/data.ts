@@ -6,18 +6,22 @@ import { sanityClient } from "@/lib/sanity/client";
 import { SANITY_CACHE_TAGS, projectSlugCacheTag } from "@/lib/sanity/cache-tags";
 import {
   DEMO_EXPERIENCE_ENTRIES,
+  DEMO_INSIGHTS,
   DEMO_PROFILE,
   DEMO_PROJECTS,
+  DEMO_PROJECT_METRICS,
   DEMO_PROJECT_SUMMARIES,
   DEMO_SITE_SETTINGS,
   DEMO_SKILLS,
   DEMO_TESTIMONIALS,
 } from "@/lib/sanity/demo-content";
 import { isDemoContentEnabled } from "@/lib/sanity/demo-mode";
-import { validateFeaturedProjects } from "@/lib/sanity/featured-projects";
+import { resolveFeaturedProjects } from "@/lib/sanity/featured-projects";
 import {
   experienceEntriesQuery,
   featuredProjectSummariesQuery,
+  insightsQuery,
+  portfolioMetricsQuery,
   profileQuery,
   projectBySlugQuery,
   projectSummariesQuery,
@@ -28,7 +32,9 @@ import {
 import {
   mapExperienceEntry,
   mapFeaturedProjectSummaries,
+  mapInsight,
   mapProfile,
+  mapPortfolioMetrics,
   mapProject,
   mapProjectSummary,
   mapSiteSettings,
@@ -37,6 +43,8 @@ import {
 } from "@/lib/sanity/mappers";
 import type {
   ExperienceEntry,
+  InsightEntry,
+  PortfolioMetric,
   Profile,
   Project,
   ProjectSummary,
@@ -54,35 +62,39 @@ function fromDemoContent<T>(
     : getPublishedValue();
 }
 
-export function getFeaturedProjectSummaries(): Promise<ProjectSummary[] | null> {
+export function getFeaturedProjectSummaries(): Promise<ProjectSummary[]> {
   return fromDemoContent(
     DEMO_PROJECT_SUMMARIES,
     getPublishedFeaturedProjectSummaries,
   );
 }
 
-async function getPublishedFeaturedProjectSummaries(): Promise<
-  ProjectSummary[] | null
-> {
+async function getPublishedFeaturedProjectSummaries(): Promise<ProjectSummary[]> {
   "use cache";
   cacheLife("hours");
   cacheTag(SANITY_CACHE_TAGS.featuredProjects, SANITY_CACHE_TAGS.siteSettings);
 
   const result = await sanityClient.fetch(featuredProjectSummariesQuery);
   const references = mapFeaturedProjectSummaries(result);
-  const validation = validateFeaturedProjects(references);
+  const resolution = await resolveFeaturedProjects(
+    references,
+    getPublishedProjectSummaries,
+  );
 
-  if (!validation.valid) {
-    console.error("[sanity] Invalid featuredProjects configuration.", {
-      reasons: validation.reasons,
-      referenceCount: references.length,
-      referenceIds: validation.referenceIds,
-      unresolvedReferenceIds: validation.unresolvedReferenceIds,
-    });
-    return null;
+  if (!resolution.validation.valid && references.length > 0) {
+    console.warn(
+      "[sanity] Invalid featuredProjects configuration; showing all published projects.",
+      {
+        reasons: resolution.validation.reasons,
+        referenceCount: references.length,
+        referenceIds: resolution.validation.referenceIds,
+        unresolvedReferenceIds:
+          resolution.validation.unresolvedReferenceIds,
+      },
+    );
   }
 
-  return validation.projects;
+  return resolution.projects;
 }
 
 export function getProjectSummaries(): Promise<ProjectSummary[]> {
@@ -109,10 +121,36 @@ async function getPublishedProjectBySlug(
 ): Promise<Project | null> {
   "use cache";
   cacheLife("hours");
-  cacheTag(projectSlugCacheTag(slug));
+  cacheTag(SANITY_CACHE_TAGS.projectListings, projectSlugCacheTag(slug));
 
   const result = await sanityClient.fetch(projectBySlugQuery, { slug });
   return result ? mapProject(result) : null;
+}
+
+export function getPortfolioMetrics(): Promise<PortfolioMetric[]> {
+  return fromDemoContent(DEMO_PROJECT_METRICS, getPublishedPortfolioMetrics);
+}
+
+async function getPublishedPortfolioMetrics(): Promise<PortfolioMetric[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(SANITY_CACHE_TAGS.projectListings);
+
+  const result = await sanityClient.fetch(portfolioMetricsQuery);
+  return mapPortfolioMetrics(result);
+}
+
+export function getInsights(): Promise<InsightEntry[]> {
+  return fromDemoContent(DEMO_INSIGHTS, getPublishedInsights);
+}
+
+async function getPublishedInsights(): Promise<InsightEntry[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(SANITY_CACHE_TAGS.insights);
+
+  const result = await sanityClient.fetch(insightsQuery);
+  return result.map(mapInsight);
 }
 
 export function getProfile(): Promise<Profile | null> {
@@ -151,7 +189,11 @@ export function getSkills(): Promise<SkillEntry[]> {
 async function getPublishedSkills(): Promise<SkillEntry[]> {
   "use cache";
   cacheLife("hours");
-  cacheTag(SANITY_CACHE_TAGS.skills, SANITY_CACHE_TAGS.profile);
+  cacheTag(
+    SANITY_CACHE_TAGS.skills,
+    SANITY_CACHE_TAGS.profile,
+    SANITY_CACHE_TAGS.projectListings,
+  );
 
   const result = await sanityClient.fetch(skillsQuery);
   return (result ?? []).map(mapSkillEntry);
