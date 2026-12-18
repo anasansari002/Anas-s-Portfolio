@@ -2,36 +2,33 @@ import Link from "next/link";
 
 import { ContentImage } from "@/components/site/content-image";
 import { ActionLink, Eyebrow, PageContainer } from "@/components/site/ui";
-import type { Profile, ProjectSummary } from "@/types/portfolio";
+import type { ProjectSummary } from "@/types/portfolio";
 
 export function HeroSection({
-  profile,
   projects,
 }: {
-  profile: Profile | null;
   projects: ProjectSummary[];
 }) {
-  const location = profile?.contact.location || "Lahore, Pakistan";
-  const introduction =
-    profile?.introduction ||
-    `Product Designer Anas Ansari, based in ${location}.`;
-
   return (
     <section className="hero-section">
       <PageContainer>
         <div className="hero-section__copy">
-          <Eyebrow>{`Anas Ansari · ${location}`}</Eyebrow>
+          <Eyebrow>Product Design &amp; Engineering</Eyebrow>
           <h1>
             We turn founder ideas into{" "}
             <span>products people actually use.</span>
           </h1>
-          <p>{introduction}</p>
+          <p>
+            From discovery to delivery — we embed with your team to design,
+            build, and ship digital products. 150+ projects. 94% clients
+            return.
+          </p>
           <div className="hero-section__actions">
-            <ActionLink href="/contact" arrow>
-              Start a project
+            <ActionLink href="/contact">
+              Start a Project
             </ActionLink>
-            <ActionLink href="/work" variant="outline" arrow>
-              See the work
+            <ActionLink href="/work" variant="outline">
+              See Our Work
             </ActionLink>
           </div>
         </div>

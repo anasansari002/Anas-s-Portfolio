@@ -235,6 +235,55 @@
     }
   },
   {
+    "name": "textImageBlock",
+    "type": "type",
+    "value": {
+      "type": "object",
+      "attributes": {
+        "_type": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string",
+            "value": "textImageBlock"
+          }
+        },
+        "content": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "portableText"
+          },
+          "optional": false
+        },
+        "image": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "inline",
+            "name": "imageWithAlt"
+          },
+          "optional": false
+        },
+        "imagePosition": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "left"
+              },
+              {
+                "type": "string",
+                "value": "right"
+              }
+            ]
+          },
+          "optional": false
+        }
+      }
+    }
+  },
+  {
     "name": "imageBlock",
     "type": "type",
     "value": {
@@ -252,6 +301,23 @@
           "value": {
             "type": "inline",
             "name": "imageWithAlt"
+          },
+          "optional": false
+        },
+        "layout": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "contained"
+              },
+              {
+                "type": "string",
+                "value": "fullWidth"
+              }
+            ]
           },
           "optional": false
         }
@@ -295,13 +361,35 @@
             "value": "caseStudy"
           }
         },
+        "sections": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "array",
+            "of": {
+              "type": "object",
+              "attributes": {
+                "_key": {
+                  "type": "objectAttribute",
+                  "value": {
+                    "type": "string"
+                  }
+                }
+              },
+              "rest": {
+                "type": "inline",
+                "name": "caseStudySection"
+              }
+            }
+          },
+          "optional": true
+        },
         "overview": {
           "type": "objectAttribute",
           "value": {
             "type": "inline",
             "name": "caseStudySection"
           },
-          "optional": false
+          "optional": true
         },
         "challenge": {
           "type": "objectAttribute",
@@ -391,6 +479,59 @@
             "value": "caseStudySection"
           }
         },
+        "sectionType": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "overview"
+              },
+              {
+                "type": "string",
+                "value": "challenge"
+              },
+              {
+                "type": "string",
+                "value": "research"
+              },
+              {
+                "type": "string",
+                "value": "strategy"
+              },
+              {
+                "type": "string",
+                "value": "userExperience"
+              },
+              {
+                "type": "string",
+                "value": "wireframes"
+              },
+              {
+                "type": "string",
+                "value": "visualDesign"
+              },
+              {
+                "type": "string",
+                "value": "solution"
+              },
+              {
+                "type": "string",
+                "value": "impact"
+              },
+              {
+                "type": "string",
+                "value": "reflection"
+              },
+              {
+                "type": "string",
+                "value": "custom"
+              }
+            ]
+          },
+          "optional": true
+        },
         "heading": {
           "type": "objectAttribute",
           "value": {
@@ -447,6 +588,21 @@
                   "rest": {
                     "type": "inline",
                     "name": "imageBlock"
+                  }
+                },
+                {
+                  "type": "object",
+                  "attributes": {
+                    "_key": {
+                      "type": "objectAttribute",
+                      "value": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "rest": {
+                    "type": "inline",
+                    "name": "textImageBlock"
                   }
                 },
                 {
@@ -1060,6 +1216,27 @@
             "type": "string",
             "value": "faqItem"
           }
+        },
+        "category": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "union",
+            "of": [
+              {
+                "type": "string",
+                "value": "Process"
+              },
+              {
+                "type": "string",
+                "value": "Technical"
+              },
+              {
+                "type": "string",
+                "value": "Business"
+              }
+            ]
+          },
+          "optional": true
         },
         "question": {
           "type": "objectAttribute",

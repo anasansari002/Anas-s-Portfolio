@@ -8,16 +8,13 @@ import { Eyebrow, PageContainer } from "@/components/site/ui";
 import {
   getInsights,
   getProjectSummaries,
-  getProfile,
   getSiteSettings,
   getTestimonials,
 } from "@/lib/sanity/data";
 
 async function WorkContent() {
-  const [projects, profile, testimonials, insights, settings] =
-    await Promise.all([
+  const [projects, testimonials, insights, settings] = await Promise.all([
       getProjectSummaries(),
-      getProfile(),
       getTestimonials(),
       getInsights(),
       getSiteSettings(),
@@ -30,11 +27,12 @@ async function WorkContent() {
           <Eyebrow>Our projects</Eyebrow>
           <div className="work-intro__body">
             <h1>
-              Products and platforms built with <span>care.</span>
+              Products and Platforms Built with <span>Our Clients</span>
             </h1>
             <p>
-              {profile?.introduction ||
-                "A selection of product design work by Anas Ansari."}
+              From SaaS platforms and internal tools to AI-powered products
+              and conversion-focused websites, this is a selection of the
+              systems we&apos;ve helped design, engineer, and launch.
             </p>
           </div>
         </header>
@@ -59,7 +57,11 @@ async function WorkContent() {
       </PageContainer>
       <TestimonialsSection testimonials={testimonials} />
       <InsightsSection insights={insights} />
-      <ContactCTA settings={settings} />
+      <ContactCTA
+        settings={settings}
+        variant="footer"
+        footerEmail="hello@arrowhead.com"
+      />
     </main>
   );
 }

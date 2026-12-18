@@ -9,7 +9,7 @@ import {
   DEMO_TESTIMONIALS,
 } from "../lib/sanity/demo-content.ts";
 import { isDemoContentEnabled } from "../lib/sanity/demo-mode.ts";
-import { CASE_STUDY_SECTIONS } from "../types/portfolio.ts";
+import { CASE_STUDY_SECTION_TYPES } from "../types/portfolio.ts";
 
 test("demo content needs explicit opt-in and a second production opt-in", () => {
   assert.equal(
@@ -52,22 +52,31 @@ test("demo fixtures cover all six projects and supported case-study blocks", () 
     new Set(DEMO_PROJECTS.map(({ slug }) => slug)).size,
     DEMO_PROJECTS.length,
   );
+  const sectionCounts = new Set<number>();
   assert.ok(DEMO_PROJECTS.every(({ title, caseStudy }) => {
     assert.match(title, /^Demo Project \d{2} - /);
-    assert.equal(Object.keys(caseStudy).length, CASE_STUDY_SECTIONS.length);
-    return Object.values(caseStudy).every((section) => section.visible);
+    sectionCounts.add(caseStudy.length);
+    return caseStudy.every((section) => section.visible);
   }));
+  assert.ok(sectionCounts.size > 1);
+  assert.ok(
+    DEMO_PROJECTS.every(({ caseStudy }) =>
+      caseStudy.every(({ sectionType }) =>
+        CASE_STUDY_SECTION_TYPES.some(({ value }) => value === sectionType),
+      ),
+    ),
+  );
   assert.deepEqual(
     new Set(
       DEMO_PROJECTS.flatMap((project) =>
-        Object.values(project.caseStudy).flatMap(({ blocks }) =>
-          blocks.map(({ type }) => type),
-        ),
+        project.caseStudy.flatMap(({ blocks }) =>
+          blocks.map(({ type }) => type)),
       ),
     ),
     new Set([
       "portableText",
       "image",
+      "textImage",
       "imageGallery",
       "metrics",
       "videoEmbed",

@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { CASE_STUDY_SECTION_TYPES } from "../../types/portfolio";
 
 export const VIDEO_PROVIDERS = ["YouTube", "Vimeo"] as const;
 export const PROTOTYPE_PROVIDERS = ["Figma", "Other"] as const;
@@ -138,12 +139,73 @@ export const imageBlock = defineType({
       type: "imageWithAlt",
       validation: (Rule) => Rule.required(),
     }),
+    defineField({
+      name: "layout",
+      title: "Image width",
+      type: "string",
+      options: {
+        list: [
+          { title: "Content width", value: "contained" },
+          { title: "Full section width", value: "fullWidth" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "contained",
+      validation: (Rule) =>
+        Rule.required().custom((value) =>
+          validateControlledValue(value, ["contained", "fullWidth"], "image width"),
+        ),
+    }),
   ],
   preview: {
     select: { media: "image", title: "image.altText" },
     prepare: ({ media, title }) => ({
       media,
       title: title || "Image",
+    }),
+  },
+});
+
+export const textImageBlock = defineType({
+  name: "textImageBlock",
+  title: "Text and image",
+  type: "object",
+  fields: [
+    defineField({
+      name: "content",
+      title: "Text",
+      type: "portableText",
+      validation: (Rule) => Rule.required().min(1),
+    }),
+    defineField({
+      name: "image",
+      title: "Image",
+      type: "imageWithAlt",
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "imagePosition",
+      title: "Image position",
+      type: "string",
+      options: {
+        list: [
+          { title: "Left", value: "left" },
+          { title: "Right", value: "right" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "right",
+      validation: (Rule) =>
+        Rule.required().custom((value) =>
+          validateControlledValue(value, ["left", "right"], "image position"),
+        ),
+    }),
+  ],
+  preview: {
+    select: { media: "image", title: "image.altText" },
+    prepare: ({ media, title }) => ({
+      media,
+      title: title ? `Text and image: ${title}` : "Text and image",
     }),
   },
 });
@@ -348,6 +410,7 @@ export const prototypeEmbedBlock = defineType({
 export const caseStudyContentBlockTypes = [
   richTextBlock,
   imageBlock,
+  textImageBlock,
   imageGalleryBlock,
   metricsBlock,
   quoteBlock,
@@ -360,6 +423,27 @@ export const caseStudySection = defineType({
   title: "Case study section",
   type: "object",
   fields: [
+    defineField({
+      name: "sectionType",
+      title: "Section type",
+      description: "Choose an approved section type; sections can be reordered.",
+      type: "string",
+      options: {
+        list: CASE_STUDY_SECTION_TYPES.map(({ title, value }) => ({
+          title,
+          value,
+        })),
+      },
+      initialValue: "custom",
+      validation: (Rule) =>
+        Rule.custom((value) =>
+          validateControlledValue(
+            value,
+            CASE_STUDY_SECTION_TYPES.map(({ value: sectionType }) => sectionType),
+            "section type",
+          ),
+        ),
+    }),
     defineField({
       name: "heading",
       title: "Heading",
@@ -402,57 +486,82 @@ export const caseStudy = defineType({
   name: "caseStudy",
   title: "Case study",
   type: "object",
+  fieldsets: [
+    {
+      name: "legacy",
+      title: "Legacy fixed sections",
+      options: { collapsible: true, collapsed: true },
+    },
+  ],
   fields: [
+    defineField({
+      name: "sections",
+      title: "Case study sections",
+      description:
+        "Add, remove, and reorder sections. Each section supports the approved content blocks. Existing fixed sections remain readable until migrated.",
+      type: "array",
+      of: [defineArrayMember({ type: "caseStudySection" })],
+      initialValue: [],
+    }),
     defineField({
       name: "overview",
       title: "Overview",
       type: "caseStudySection",
-      validation: (Rule) => Rule.required(),
+      fieldset: "legacy",
     }),
     defineField({
       name: "challenge",
       title: "Challenge",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "researchAndDiscovery",
       title: "Research and discovery",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "strategyAndIdeation",
       title: "Strategy and ideation",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "userExperienceAndFlows",
       title: "User experience and flows",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "wireframesAndIterations",
       title: "Wireframes and iterations",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "visualDesign",
       title: "Visual design",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "finalSolution",
       title: "Final solution",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "impactAndOutcomes",
       title: "Impact and outcomes",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
     defineField({
       name: "learningsAndReflection",
       title: "Learnings and reflection",
       type: "caseStudySection",
+      fieldset: "legacy",
     }),
   ],
 });

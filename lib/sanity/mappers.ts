@@ -3,6 +3,7 @@ import {
   type PortableTextBlock,
 } from "@portabletext/react";
 
+import { CASE_STUDY_SECTION_TYPES } from "@/types/portfolio";
 import type {
   ExperienceEntriesQueryResult,
   FeaturedProjectSummariesQueryResult,
@@ -27,13 +28,17 @@ import type {
   Project,
   ProjectCaseStudy,
   ProjectSummary,
+  CaseStudySectionType,
   SiteSettings,
   SkillEntry,
   TestimonialEntry,
 } from "@/types/portfolio";
 
 type FullProjectResponse = NonNullable<ProjectBySlugQueryResult>;
-type ProjectSectionResponse = FullProjectResponse["caseStudy"]["overview"];
+type ProjectSectionResponse = NonNullable<
+  FullProjectResponse["caseStudy"]["sections"]
+>[number];
+type ProjectSectionContentResponse = Omit<ProjectSectionResponse, "_key">;
 type ProjectBlockResponse = NonNullable<
   NonNullable<ProjectSectionResponse>["blocks"]
 >[number];
@@ -55,6 +60,14 @@ type ImageResponse = {
   alt: string | null;
   caption: string | null;
 };
+
+function isCaseStudySectionType(
+  value: string | null | undefined,
+): value is CaseStudySectionType {
+  return CASE_STUDY_SECTION_TYPES.some(({ value: sectionType }) => {
+    return sectionType === value;
+  });
+}
 
 function mapImage(image: ImageResponse | null | undefined): ImageAsset | null {
   if (!image || typeof image.src !== "string" || image.src.length === 0) {
@@ -104,7 +117,26 @@ function mapProjectBlock(block: ProjectBlockResponse): CaseStudyBlock | null {
       };
     case "imageBlock": {
       const image = mapImage(block.image);
-      return image ? { id: block._key, type: "image", image } : null;
+      return image
+        ? {
+            id: block._key,
+            type: "image",
+            image,
+            layout: block.layout === "fullWidth" ? "fullWidth" : "contained",
+          }
+        : null;
+    }
+    case "textImageBlock": {
+      const image = mapImage(block.image);
+      return image
+        ? {
+            id: block._key,
+            type: "textImage",
+            content: mapPortableText(block.content),
+            image,
+            imagePosition: block.imagePosition === "left" ? "left" : "right",
+          }
+        : null;
     }
     case "imageGalleryBlock": {
       const images = block.images.flatMap((image) => {
@@ -165,17 +197,27 @@ function mapProjectBlock(block: ProjectBlockResponse): CaseStudyBlock | null {
 }
 
 function mapCaseStudySection(
-  section: ProjectSectionResponse | null | undefined,
+  section: ProjectSectionContentResponse | null | undefined,
+  id: string,
+  sectionType: CaseStudySectionType,
   fallbackHeading: string,
 ): CaseStudySection {
   if (!section) {
-    return { heading: fallbackHeading, visible: false, blocks: [] };
+    return {
+      id,
+      sectionType,
+      heading: fallbackHeading,
+      visible: false,
+      blocks: [],
+    };
   }
 
   return {
+    id,
+    sectionType,
     heading: section.heading || fallbackHeading,
     ...(section.introduction ? { introduction: section.introduction } : {}),
-    visible: section.visible,
+    visible: section.visible !== false,
     blocks: (section.blocks ?? []).flatMap((block) => {
       const mappedBlock = mapProjectBlock(block);
       return mappedBlock ? [mappedBlock] : [];
@@ -199,42 +241,87 @@ export function mapProjectSummary(
 }
 
 export function mapProject(project: FullProjectResponse): Project {
-  const caseStudy: ProjectCaseStudy = {
-    overview: mapCaseStudySection(project.caseStudy.overview, "Overview"),
-    challenge: mapCaseStudySection(project.caseStudy.challenge, "Challenge"),
-    research: mapCaseStudySection(
-      project.caseStudy.researchAndDiscovery,
-      "Research and discovery",
-    ),
-    strategy: mapCaseStudySection(
-      project.caseStudy.strategyAndIdeation,
-      "Strategy and ideation",
-    ),
-    userExperience: mapCaseStudySection(
-      project.caseStudy.userExperienceAndFlows,
-      "User Experience and user flows",
-    ),
-    wireframes: mapCaseStudySection(
-      project.caseStudy.wireframesAndIterations,
-      "Wireframes and iterations",
-    ),
-    visualDesign: mapCaseStudySection(
-      project.caseStudy.visualDesign,
-      "Visual Design",
-    ),
-    finalSolution: mapCaseStudySection(
-      project.caseStudy.finalSolution,
-      "Final Solution",
-    ),
-    impact: mapCaseStudySection(
-      project.caseStudy.impactAndOutcomes,
-      "Impact and outcomes",
-    ),
-    reflection: mapCaseStudySection(
-      project.caseStudy.learningsAndReflection,
-      "Learnings and reflection",
-    ),
-  };
+  const sections = project.caseStudy.sections?.map((section) => {
+    const sectionType = isCaseStudySectionType(section.sectionType)
+      ? section.sectionType
+      : "custom";
+    return mapCaseStudySection(
+      section,
+      section._key,
+      sectionType,
+      section.heading || "Additional content",
+    );
+  });
+  const legacySections = [
+    {
+      id: "legacy-overview",
+      sectionType: "overview",
+      heading: "Overview",
+      section: project.caseStudy.overview,
+    },
+    {
+      id: "legacy-challenge",
+      sectionType: "challenge",
+      heading: "Challenge",
+      section: project.caseStudy.challenge,
+    },
+    {
+      id: "legacy-research",
+      sectionType: "research",
+      heading: "Research and discovery",
+      section: project.caseStudy.researchAndDiscovery,
+    },
+    {
+      id: "legacy-strategy",
+      sectionType: "strategy",
+      heading: "Strategy and ideation",
+      section: project.caseStudy.strategyAndIdeation,
+    },
+    {
+      id: "legacy-user-experience",
+      sectionType: "userExperience",
+      heading: "User experience and flows",
+      section: project.caseStudy.userExperienceAndFlows,
+    },
+    {
+      id: "legacy-wireframes",
+      sectionType: "wireframes",
+      heading: "Wireframes and iterations",
+      section: project.caseStudy.wireframesAndIterations,
+    },
+    {
+      id: "legacy-visual-design",
+      sectionType: "visualDesign",
+      heading: "Visual design",
+      section: project.caseStudy.visualDesign,
+    },
+    {
+      id: "legacy-solution",
+      sectionType: "solution",
+      heading: "Final solution",
+      section: project.caseStudy.finalSolution,
+    },
+    {
+      id: "legacy-impact",
+      sectionType: "impact",
+      heading: "Impact and outcomes",
+      section: project.caseStudy.impactAndOutcomes,
+    },
+    {
+      id: "legacy-reflection",
+      sectionType: "reflection",
+      heading: "Learnings and reflection",
+      section: project.caseStudy.learningsAndReflection,
+    },
+  ] as const;
+  const mappedLegacySections = legacySections.flatMap(
+    ({ id, sectionType, heading, section }) =>
+      section
+        ? [mapCaseStudySection(section, id, sectionType, heading)]
+        : [],
+  );
+  const caseStudy: ProjectCaseStudy =
+    sections?.length ? sections : mappedLegacySections;
 
   return {
     id: project._id,
@@ -390,15 +477,24 @@ export function mapTestimonialEntry(
 export function mapPortfolioMetrics(
   projects: PortfolioMetricsQueryResult,
 ): PortfolioMetric[] {
-  return projects.flatMap((project) =>
-    (project.metrics ?? []).map((metric) => ({
+  return projects.flatMap((project) => {
+    const sectionMetrics = (project.metrics?.sections ?? []).flatMap((metric) =>
+      metric ? [metric] : [],
+    );
+    const metrics = sectionMetrics.length
+      ? sectionMetrics
+      : (project.metrics?.legacy ?? []).flatMap((metric) =>
+          metric ? [metric] : [],
+        );
+
+    return metrics.map((metric) => ({
       id: `${project._id}-${metric._key}`,
       value: metric.value,
       label: metric.label,
       context: metric.context ?? null,
       projectTitle: project.title,
-    })),
-  );
+    }));
+  });
 }
 
 export function mapInsight(insight: InsightsQueryResult[number]): InsightEntry {
@@ -434,6 +530,7 @@ export function mapSiteSettings(
       id: item._key,
       question: item.question,
       answer: item.answer,
+      category: item.category ?? "Process",
     })),
     socialLinks: (settings.socialLinks ?? []).map((item) => ({
       id: item._key,

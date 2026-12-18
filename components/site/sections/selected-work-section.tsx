@@ -13,10 +13,10 @@ export function SelectedWorkSection({
         <div className="section-heading-row">
           <SectionHeading
             eyebrow="Selected work"
-            title="A selection of products brought to life"
+            title="A selection of products we've helped bring to life"
           />
-          <ActionLink href="/work" variant="outline" arrow>
-            All projects
+          <ActionLink href="/work" variant="outline">
+            View All Projects
           </ActionLink>
         </div>
         {projects.length ? (

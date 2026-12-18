@@ -135,8 +135,30 @@ function renderBlock(block: CaseStudyBlock): ReactNode {
         <ContentImage
           key={block.id}
           image={block.image}
+          className={[
+            "case-study-image",
+            block.layout === "fullWidth" ? "case-study-image--fullWidth" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
           placeholderLabel={block.image.alt || "Case study image placeholder"}
         />
+      );
+    case "textImage":
+      return (
+        <div
+          className={`case-study-text-image case-study-text-image--${block.imagePosition}`}
+          key={block.id}
+        >
+          <ContentImage
+            image={block.image}
+            className="case-study-text-image__image"
+            placeholderLabel={block.image.alt || "Case study image"}
+          />
+          <div className="case-study-rich-text case-study-text-image__content">
+            <PortableTextRenderer value={block.content} />
+          </div>
+        </div>
       );
     case "imageGallery":
       return (
@@ -232,9 +254,19 @@ export function CaseStudySection({
     return null;
   }
 
+  const hasFullWidthImage = section.blocks.some(
+    (block) => block.type === "image" && block.layout === "fullWidth",
+  );
+
   return (
     <section
-      className="page-section case-study-section"
+      className={[
+        "page-section",
+        "case-study-section",
+        hasFullWidthImage ? "case-study-section--full-width-media" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
       aria-labelledby={`${id}-heading`}
     >
       <SectionHeading title={section.heading} headingId={`${id}-heading`} />

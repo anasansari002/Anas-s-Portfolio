@@ -11,9 +11,12 @@ import { ProcessSection } from "@/components/site/sections/process-section";
 import { PrinciplesSection } from "@/components/site/sections/principles-section";
 import { TestimonialsSection } from "@/components/site/sections/testimonials-section";
 import {
+  SERVICES_PROCESS,
+  SERVICES_PRINCIPLES,
+} from "@/lib/reference-content";
+import {
   getInsights,
   getPortfolioMetrics,
-  getProfile,
   getProjectSummaries,
   getSiteSettings,
   getSkills,
@@ -21,9 +24,8 @@ import {
 } from "@/lib/sanity/data";
 
 async function ServicesContent() {
-  const [profile, skills, projects, metrics, testimonials, insights, settings] =
+  const [skills, projects, metrics, testimonials, insights, settings] =
     await Promise.all([
-      getProfile(),
       getSkills(),
       getProjectSummaries(),
       getPortfolioMetrics(),
@@ -34,19 +36,33 @@ async function ServicesContent() {
 
   return (
     <main className="services-page">
-      <ServicesHero profile={profile} />
+      <ServicesHero />
       <ProcessSection
-        items={profile?.designApproach ?? []}
+        items={SERVICES_PROCESS}
         principles={[]}
+        eyebrow="Our process"
+        title="How we build web systems that scale"
+        description="A structured process that keeps your team informed and your product on track at every stage."
+        layout="split"
       />
       <ServicesSection skills={skills} />
-      <PrinciplesSection principles={profile?.workingPrinciples ?? []} />
+      <PrinciplesSection
+        principles={[]}
+        fallbackPrinciples={SERVICES_PRINCIPLES}
+        eyebrow="The challenge"
+        title="When off-the-shelf tools stop fitting the way you work"
+        layout="four-cards"
+      />
       <RelatedWorkSection projects={projects} />
       <FaqSection faqs={settings?.faqs ?? []} />
       <MetricsSection metrics={metrics} />
       <TestimonialsSection testimonials={testimonials} />
       <InsightsSection insights={insights} />
-      <ContactCTA settings={settings} />
+      <ContactCTA
+        settings={settings}
+        variant="footer"
+        footerEmail="hello@arrowhead.com"
+      />
     </main>
   );
 }

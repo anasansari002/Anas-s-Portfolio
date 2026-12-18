@@ -16,7 +16,7 @@ export function RelatedWorkSection({
             title="Related work"
             light
           />
-          <ActionLink href="/work" variant="outline" arrow>
+          <ActionLink href="/work" variant="outline">
             View all projects
           </ActionLink>
         </div>

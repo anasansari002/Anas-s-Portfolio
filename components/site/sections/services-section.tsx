@@ -1,27 +1,26 @@
 import { ServiceCard } from "@/components/site/service-card";
 import { PageContainer, SectionHeading } from "@/components/site/ui";
+import { SERVICES_CAPABILITIES } from "@/lib/reference-content";
 import type { SkillEntry } from "@/types/portfolio";
 
 export function ServicesSection({ skills }: { skills: SkillEntry[] }) {
+  const visibleSkills = skills.length ? skills : SERVICES_CAPABILITIES;
+
   return (
     <section className="services-section">
       <PageContainer>
         <SectionHeading
-          eyebrow="Core capabilities"
-          title="Capabilities that support digital product growth"
-          description="Services are shaped around the people, product, and constraints involved."
+          eyebrow="Our services"
+          title="Core Capabilities"
+          centered
         />
-        {skills.length ? (
+        {visibleSkills.length ? (
           <ul className="services-grid">
-            {skills.map((skill, index) => (
+            {visibleSkills.map((skill, index) => (
               <ServiceCard key={skill.id} skill={skill} index={index} />
             ))}
           </ul>
-        ) : (
-          <p className="section-note">
-            Service details will appear here when published in Sanity.
-          </p>
-        )}
+        ) : null}
       </PageContainer>
     </section>
   );

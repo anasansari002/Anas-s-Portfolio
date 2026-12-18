@@ -76,7 +76,6 @@ type ActionLinkProps = {
   href: string;
   children: ReactNode;
   variant?: "primary" | "accent" | "outline" | "text";
-  arrow?: boolean;
   className?: string;
 };
 
@@ -84,22 +83,11 @@ export function ActionLink({
   href,
   children,
   variant = "primary",
-  arrow = false,
   className = "",
 }: ActionLinkProps) {
   const classes = ["action-link", `action-link--${variant}`, className]
     .filter(Boolean)
     .join(" ");
-  const content = (
-    <>
-      <span>{children}</span>
-      {arrow ? (
-        <span className="action-link__arrow" aria-hidden="true">
-          ↗
-        </span>
-      ) : null}
-    </>
-  );
 
   if (/^https:\/\//i.test(href)) {
     return (
@@ -109,14 +97,14 @@ export function ActionLink({
         target="_blank"
         rel="noopener noreferrer"
       >
-        {content}
+        {children}
       </a>
     );
   }
 
   return (
     <Link className={classes} href={href}>
-      {content}
+      {children}
     </Link>
   );
 }

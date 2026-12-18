@@ -35,10 +35,12 @@ npx sanity deploy
 ## Portfolio content
 
 Public pages query published Sanity documents through server-side data accessors.
-Projects use the fixed case-study sections and supported content blocks defined
-in the Studio schema; section visibility controls whether optional content is
-shown. Project live URLs and related-project references are optional. Homepage
-metrics come from project outcome blocks, testimonials from the Profile
+Projects use an ordered, editor-managed array of approved case-study sections.
+Editors can add, remove, and reorder sections, then compose each section from
+supported rich-text, image, gallery, text-and-image, metric, quote, video, and
+prototype blocks. Legacy fixed sections remain readable while existing content
+is migrated. Project live URLs and related-project references are optional.
+Homepage metrics come from project outcome blocks, testimonials from the Profile
 references, and Insights from published Insight documents. Empty optional
 sections are omitted rather than filled with demo claims.
 

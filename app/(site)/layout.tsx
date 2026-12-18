@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import { getProfile, getSiteSettings } from "@/lib/sanity/data";
+import { getSiteSettings } from "@/lib/sanity/data";
 import { isDemoContentEnabled } from "@/lib/sanity/demo-mode";
 
 async function SiteHeaderData() {
@@ -11,11 +11,8 @@ async function SiteHeaderData() {
 }
 
 async function SiteFooterData() {
-  const [settings, profile] = await Promise.all([
-    getSiteSettings(),
-    getProfile(),
-  ]);
-  return <SiteFooter settings={settings} profile={profile} />;
+  const settings = await getSiteSettings();
+  return <SiteFooter settings={settings} />;
 }
 
 export default function SiteLayout({
@@ -34,7 +31,7 @@ export default function SiteLayout({
         </aside>
       ) : null}
       {children}
-      <Suspense fallback={<SiteFooter settings={null} profile={null} />}>
+      <Suspense fallback={<SiteFooter settings={null} />}>
         <SiteFooterData />
       </Suspense>
     </div>

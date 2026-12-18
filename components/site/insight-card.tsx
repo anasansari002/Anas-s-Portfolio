@@ -24,7 +24,7 @@ export function InsightCard({ insight }: { insight: InsightEntry }) {
         <p className="insight-card__date">{date}</p>
         <h3>{insight.title}</h3>
         <p>{insight.excerpt}</p>
-        <ActionLink href={insight.href} variant="text" arrow>
+        <ActionLink href={insight.href} variant="text">
           Read article
         </ActionLink>
       </div>

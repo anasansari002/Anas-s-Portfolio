@@ -6,6 +6,7 @@ import type {
   PortfolioMetric,
   Profile,
   Project,
+  CaseStudySection,
   ProjectCaseStudy,
   ProjectSummary,
   SiteSettings,
@@ -17,10 +18,10 @@ const demoImage = (label: string, hue: number): ImageAsset => {
   const artwork = `
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
       <rect width="1200" height="800" fill="#f4f0e9"/>
-      <rect x="72" y="72" width="1056" height="656" rx="28" fill="hsl(${hue} 32% 82%)"/>
+      <rect x="72" y="72" width="1056" height="656" fill="hsl(${hue} 32% 82%)"/>
       <circle cx="850" cy="370" r="220" fill="hsl(${(hue + 36) % 360} 30% 68%)"/>
-      <rect x="160" y="196" width="370" height="32" rx="16" fill="#fffdf8"/>
-      <rect x="160" y="258" width="270" height="18" rx="9" fill="#fffdf8" opacity=".72"/>
+      <rect x="160" y="196" width="370" height="32" fill="#fffdf8"/>
+      <rect x="160" y="258" width="270" height="18" fill="#fffdf8" opacity=".72"/>
       <text x="160" y="620" fill="#242424" font-family="Arial, sans-serif" font-size="46" font-weight="700">DEMO PREVIEW</text>
       <text x="160" y="670" fill="#454545" font-family="Arial, sans-serif" font-size="22">${label}</text>
     </svg>
@@ -145,11 +146,19 @@ function demoOverviewText(projectTitle: string): PortableTextBlock[] {
 }
 
 function section(
+  sectionType: CaseStudySection["sectionType"],
   heading: string,
   introduction: string,
-  blocks: ProjectCaseStudy["overview"]["blocks"],
-): ProjectCaseStudy["overview"] {
-  return { heading, introduction, visible: true, blocks };
+  blocks: CaseStudySection["blocks"],
+): CaseStudySection {
+  return {
+    id: `demo-${sectionType}`,
+    sectionType,
+    heading,
+    introduction,
+    visible: true,
+    blocks,
+  };
 }
 
 function createDemoCaseStudy(
@@ -181,8 +190,9 @@ function createDemoCaseStudy(
     ],
   };
 
-  return {
-    overview: section(
+  const sections: ProjectCaseStudy = [
+    section(
+      "overview",
       "Overview",
       `Fictional concept for ${projectTitle}; included only to preview the case-study structure.`,
       [
@@ -193,12 +203,14 @@ function createDemoCaseStudy(
         },
       ],
     ),
-    challenge: section(
+    section(
+      "challenge",
       "Challenge",
       "A hypothetical prompt gives this sample narrative a clear starting point.",
       [sampleParagraph("challenge")],
     ),
-    research: section(
+    section(
+      "research",
       "Research and discovery",
       "This section shows a possible research plan; no participants or real research are represented.",
       [
@@ -206,11 +218,13 @@ function createDemoCaseStudy(
           id: `${prefix}-research-image`,
           type: "image",
           image: demoImage(`${projectTitle} research map`, hue),
+          layout: "contained",
         },
         sampleMetric,
       ],
     ),
-    strategy: section(
+    section(
+      "strategy",
       "Strategy and ideation",
       "Illustrative directions are shown as examples, not as findings from a real project.",
       [
@@ -225,7 +239,8 @@ function createDemoCaseStudy(
         },
       ],
     ),
-    userExperience: section(
+    section(
+      "userExperience",
       "User Experience and user flows",
       "A sample task flow demonstrates where an approved video embed can appear.",
       projectIndex === 0
@@ -242,7 +257,8 @@ function createDemoCaseStudy(
           ]
         : [sampleParagraph("user-experience")],
     ),
-    wireframes: section(
+    section(
+      "wireframes",
       "Wireframes and iterations",
       "These generated visuals stand in for low-fidelity sample screens.",
       [
@@ -250,15 +266,33 @@ function createDemoCaseStudy(
           id: `${prefix}-wireframe-image`,
           type: "image",
           image: demoImage(`${projectTitle} wireframe`, hue + 24),
+          layout: "fullWidth",
         },
       ],
     ),
-    visualDesign: section(
+    section(
+      "visualDesign",
       "Visual Design",
       "A fictional visual direction previews the layout without suggesting shipped product work.",
-      [sampleParagraph("visual-design")],
+      projectIndex === 0
+        ? [
+            {
+              id: `${prefix}-visual-text-image`,
+              type: "textImage",
+              content: [
+                portableTextBlock(
+                  `${prefix}-visual-text`,
+                  `This fictional text-and-image block demonstrates a layout that editors can position either side of the copy for ${projectTitle}.`,
+                ),
+              ],
+              image: demoImage(`${projectTitle} visual direction`, hue + 30),
+              imagePosition: "right",
+            },
+          ]
+        : [sampleParagraph("visual-design")],
     ),
-    finalSolution: section(
+    section(
+      "solution",
       "Final Solution",
       "The prototype frame is illustrative and is not connected to a real design file.",
       projectIndex === 0
@@ -275,17 +309,34 @@ function createDemoCaseStudy(
           ]
         : [sampleParagraph("final-solution")],
     ),
-    impact: section(
+    section(
+      "impact",
       "Impact and outcomes",
       "No launch, user outcome, or measurable business result is claimed in this demo.",
       [sampleMetric],
     ),
-    reflection: section(
+    section(
+      "reflection",
       "Learnings and reflection",
       "Replace this prompt with verified learnings from real work when ready.",
       [sampleParagraph("reflection")],
     ),
-  };
+  ];
+
+  if (projectIndex % 3 === 1) return sections.slice(0, 7);
+  if (projectIndex % 3 === 2) {
+    const sectionTypes = new Set<CaseStudySection["sectionType"]>([
+      "overview",
+      "challenge",
+      "visualDesign",
+      "impact",
+    ]);
+    return sections.filter(({ sectionType }) =>
+      sectionTypes.has(sectionType),
+    );
+  }
+
+  return sections;
 }
 
 const projectDrafts = [
@@ -386,15 +437,19 @@ export const DEMO_PROJECT_SUMMARIES: ProjectSummary[] = DEMO_PROJECTS.map(
 
 export const DEMO_PROJECT_METRICS: PortfolioMetric[] = DEMO_PROJECTS.flatMap(
   (project) =>
-    project.caseStudy.impact.blocks.flatMap((block) =>
-      block.type === "metrics"
-        ? block.metrics.map((metric) => ({
-            ...metric,
-            context: metric.context ?? null,
-            projectTitle: project.title,
-          }))
-        : [],
-    ),
+    project.caseStudy
+      .filter(({ sectionType }) => sectionType === "impact")
+      .flatMap(({ blocks }) =>
+        blocks.flatMap((block) =>
+          block.type === "metrics"
+            ? block.metrics.map((metric) => ({
+                ...metric,
+                context: metric.context ?? null,
+                projectTitle: project.title,
+              }))
+            : [],
+        ),
+      ),
 );
 
 export const DEMO_INSIGHTS: InsightEntry[] = [];

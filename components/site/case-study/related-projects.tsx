@@ -17,7 +17,7 @@ export function RelatedProjects({
             eyebrow="Keep exploring"
             title="Related projects"
           />
-          <ActionLink href="/work" variant="outline" arrow>
+          <ActionLink href="/work" variant="outline">
             All projects
           </ActionLink>
         </div>

@@ -1,27 +1,28 @@
 import Image from "next/image";
 
 import { ActionLink, Eyebrow, PageContainer } from "@/components/site/ui";
-import type { Profile } from "@/types/portfolio";
 
-export function ServicesHero({ profile }: { profile: Profile | null }) {
+export function ServicesHero() {
   return (
     <section className="services-hero">
       <PageContainer className="services-hero__inner">
         <div className="services-hero__copy">
           <Eyebrow light>Services</Eyebrow>
           <h1>
-            Product design, built around <span>real people.</span>
+            Custom Web Development{" "}
+            <span>Built Around Your Business</span>
           </h1>
           <p>
-            {profile?.introduction ||
-              "Anas Ansari is a Product Designer based in Lahore, Pakistan."}
+            We design and develop scalable web applications, business
+            platforms, and customer-facing systems that are fast, reliable,
+            and built to support long-term growth.
           </p>
           <div className="services-hero__actions">
-            <ActionLink href="/contact" variant="accent" arrow>
-              Start a project
+            <ActionLink href="/contact" variant="primary">
+              Start a Project
             </ActionLink>
-            <ActionLink href="/work" variant="outline" arrow>
-              View related work
+            <ActionLink href="/work" variant="outline">
+              View Related Work
             </ActionLink>
           </div>
         </div>

@@ -6,13 +6,14 @@ import { ContactCTA } from "@/components/site/contact-cta";
 import { CaseStudyHero } from "@/components/site/case-study/case-study-hero";
 import { RelatedProjects } from "@/components/site/case-study/related-projects";
 import { CaseStudySection } from "@/components/site/case-study-section";
+import { InsightsSection } from "@/components/site/sections/insights-section";
 import { PageContainer } from "@/components/site/ui";
 import {
+  getInsights,
   getProjectBySlug,
   getProjectSummaries,
   getSiteSettings,
 } from "@/lib/sanity/data";
-import { CASE_STUDY_SECTIONS } from "@/types/portfolio";
 
 type CaseStudyPageProps = {
   params: Promise<{ slug: string }>;
@@ -41,22 +42,21 @@ export async function generateMetadata({
 
 async function CaseStudyContent({ params }: CaseStudyPageProps) {
   const { slug } = await params;
-  const [project, projects, settings] = await Promise.all([
+  const [project, projects, settings, insights] = await Promise.all([
     getProjectBySlug(slug),
     getProjectSummaries(),
     getSiteSettings(),
+    getInsights(),
   ]);
 
   if (!project) {
     notFound();
   }
 
-  const sections = CASE_STUDY_SECTIONS.map(({ id }) => ({
-    id,
-    section: project.caseStudy[id],
-  })).filter(
-    ({ section }) =>
-      section.visible && (section.introduction || section.blocks.length > 0),
+  const sections = project.caseStudy.filter(
+    (section) =>
+      section.visible &&
+      (section.introduction || section.blocks.length > 0),
   );
   const configuredRelatedProjects = project.relatedProjects.filter(
     (relatedProject) => relatedProject.id !== project.id,
@@ -77,8 +77,12 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
       <PageContainer>
         <CaseStudyHero project={project} />
         {sections.length ? (
-          sections.map(({ id, section }) => (
-            <CaseStudySection key={id} id={id} section={section} />
+          sections.map((section) => (
+            <CaseStudySection
+              key={section.id}
+              id={section.id}
+              section={section}
+            />
           ))
         ) : (
           <section className="page-section case-study-empty">
@@ -89,6 +93,7 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
         )}
       </PageContainer>
       <RelatedProjects projects={relatedProjects} />
+      <InsightsSection insights={insights} />
       <ContactCTA settings={settings} />
     </main>
   );

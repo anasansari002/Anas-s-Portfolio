@@ -58,9 +58,17 @@ export type ImageGalleryBlock = {
   caption?: string;
 };
 
+export type TextImageBlock = {
+  _type: "textImageBlock";
+  content: PortableText;
+  image: ImageWithAlt;
+  imagePosition: "left" | "right";
+};
+
 export type ImageBlock = {
   _type: "imageBlock";
   image: ImageWithAlt;
+  layout: "contained" | "fullWidth";
 };
 
 export type RichTextBlock = {
@@ -70,7 +78,12 @@ export type RichTextBlock = {
 
 export type CaseStudy = {
   _type: "caseStudy";
-  overview: CaseStudySection;
+  sections?: Array<
+    {
+      _key: string;
+    } & CaseStudySection
+  >;
+  overview?: CaseStudySection;
   challenge?: CaseStudySection;
   researchAndDiscovery?: CaseStudySection;
   strategyAndIdeation?: CaseStudySection;
@@ -84,6 +97,18 @@ export type CaseStudy = {
 
 export type CaseStudySection = {
   _type: "caseStudySection";
+  sectionType?:
+    | "overview"
+    | "challenge"
+    | "research"
+    | "strategy"
+    | "userExperience"
+    | "wireframes"
+    | "visualDesign"
+    | "solution"
+    | "impact"
+    | "reflection"
+    | "custom";
   heading: string;
   introduction?: string;
   visible: boolean;
@@ -94,6 +119,9 @@ export type CaseStudySection = {
     | ({
         _key: string;
       } & ImageBlock)
+    | ({
+        _key: string;
+      } & TextImageBlock)
     | ({
         _key: string;
       } & ImageGalleryBlock)
@@ -195,6 +223,7 @@ export type CertificationEntry = {
 
 export type FaqItem = {
   _type: "faqItem";
+  category?: "Process" | "Technical" | "Business";
   question: string;
   answer: string;
 };
@@ -628,6 +657,7 @@ export type AllSanitySchemaTypes =
   | QuoteBlock
   | MetricsBlock
   | ImageGalleryBlock
+  | TextImageBlock
   | ImageBlock
   | RichTextBlock
   | CaseStudy
@@ -724,7 +754,7 @@ export type ProjectSummariesQueryResult = Array<{
 
 // Source: lib/sanity/queries.ts
 // Variable: projectBySlugQuery
-// Query: *[_type == "project" && slug.current == $slug][0]{    "_id": _id,    "slug": slug.current,    title,    shortDescription,    category,    industry,    liveUrl,    role,    company,    year,    "coverImage": coverImage {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},    "seo": seo{title, description},    "team": team[]{_key, name, role},    duration,    tools,    responsibilities,    "relatedProjects": relatedProjects[]-> {  "_id": _id,  "slug": slug.current,  title,  shortDescription,  category,  role,  year,  "coverImage": coverImage {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}},    "caseStudy": {      "overview": caseStudy.overview {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "challenge": caseStudy.challenge {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "researchAndDiscovery": caseStudy.researchAndDiscovery {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "strategyAndIdeation": caseStudy.strategyAndIdeation {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "userExperienceAndFlows": caseStudy.userExperienceAndFlows {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "wireframesAndIterations": caseStudy.wireframesAndIterations {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "visualDesign": caseStudy.visualDesign {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "finalSolution": caseStudy.finalSolution {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "impactAndOutcomes": caseStudy.impactAndOutcomes {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "learningsAndReflection": caseStudy.learningsAndReflection {  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }}    }  }
+// Query: *[_type == "project" && slug.current == $slug][0]{    "_id": _id,    "slug": slug.current,    title,    shortDescription,    category,    industry,    liveUrl,    role,    company,    year,    "coverImage": coverImage {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},    "seo": seo{title, description},    "team": team[]{_key, name, role},    duration,    tools,    responsibilities,    "relatedProjects": relatedProjects[]-> {  "_id": _id,  "slug": slug.current,  title,  shortDescription,  category,  role,  year,  "coverImage": coverImage {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}},    "caseStudy": {      "sections": caseStudy.sections[] {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "overview": caseStudy.overview {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "challenge": caseStudy.challenge {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "researchAndDiscovery": caseStudy.researchAndDiscovery {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "strategyAndIdeation": caseStudy.strategyAndIdeation {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "userExperienceAndFlows": caseStudy.userExperienceAndFlows {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "wireframesAndIterations": caseStudy.wireframesAndIterations {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "visualDesign": caseStudy.visualDesign {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "finalSolution": caseStudy.finalSolution {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "impactAndOutcomes": caseStudy.impactAndOutcomes {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }},      "learningsAndReflection": caseStudy.learningsAndReflection {  _key,  sectionType,  heading,  introduction,  visible,  "blocks": blocks[]{    _key,    _type,    ...select(      _type == "richTextBlock" => {        "value": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}}      },      _type == "imageBlock" => {        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        layout      },      _type == "textImageBlock" => {        "content": content[]{  _key,  _type,  style,  listItem,  level,  markDefs[]{_key, _type, href, openInNewTab},  children[]{_key, _type, text, marks}},        "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        imagePosition      },      _type == "imageGalleryBlock" => {        "images": images[]{  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption},        caption      },      _type == "metricsBlock" => {        "metrics": metrics[]{_key, value, label, context}      },      _type == "quoteBlock" => {        quote,        attribution,        role,        company      },      _type == "videoEmbedBlock" => {        provider,        url,        title,        caption      },      _type == "prototypeEmbedBlock" => {        provider,        url,        title,        caption      }    )  }}    }  }
 export type ProjectBySlugQueryResult = {
   _id: string;
   slug: string;
@@ -778,7 +808,21 @@ export type ProjectBySlugQueryResult = {
     };
   }> | null;
   caseStudy: {
-    overview: {
+    sections: Array<{
+      _key: string;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -791,6 +835,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -850,6 +895,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -860,8 +934,22 @@ export type ProjectBySlugQueryResult = {
             caption: string | null;
           }
       > | null;
-    };
-    challenge: {
+    }> | null;
+    overview: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -874,6 +962,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -933,6 +1022,162 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
+          }
+        | {
+            _key: string;
+            _type: "videoEmbedBlock";
+            provider: "Vimeo" | "YouTube";
+            url: string;
+            title: string;
+            caption: string | null;
+          }
+      > | null;
+    } | null;
+    challenge: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
+      heading: string;
+      introduction: string | null;
+      visible: boolean;
+      blocks: Array<
+        | {
+            _key: string;
+            _type: "imageBlock";
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            layout: "contained" | "fullWidth";
+          }
+        | {
+            _key: string;
+            _type: "imageGalleryBlock";
+            images: Array<{
+              src: string;
+              alt: string;
+              caption: string | null;
+            }>;
+            caption: string | null;
+          }
+        | {
+            _key: string;
+            _type: "metricsBlock";
+            metrics: Array<{
+              _key: string;
+              value: string;
+              label: string;
+              context: string | null;
+            }>;
+          }
+        | {
+            _key: string;
+            _type: "prototypeEmbedBlock";
+            provider: "Figma" | "Other";
+            url: string;
+            title: string;
+            caption: string | null;
+          }
+        | {
+            _key: string;
+            _type: "quoteBlock";
+            quote: string;
+            attribution: string;
+            role: string | null;
+            company: string | null;
+          }
+        | {
+            _key: string;
+            _type: "richTextBlock";
+            value: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -945,6 +1190,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     researchAndDiscovery: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -957,6 +1216,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1016,6 +1276,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1028,6 +1317,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     strategyAndIdeation: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1040,6 +1343,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1099,6 +1403,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1111,6 +1444,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     userExperienceAndFlows: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1123,6 +1470,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1182,6 +1530,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1194,6 +1571,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     wireframesAndIterations: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1206,6 +1597,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1265,6 +1657,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1277,6 +1698,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     visualDesign: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1289,6 +1724,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1348,6 +1784,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1360,6 +1825,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     finalSolution: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1372,6 +1851,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1431,6 +1911,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1443,6 +1952,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     impactAndOutcomes: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1455,6 +1978,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1514,6 +2038,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1526,6 +2079,20 @@ export type ProjectBySlugQueryResult = {
       > | null;
     } | null;
     learningsAndReflection: {
+      _key: null;
+      sectionType:
+        | "challenge"
+        | "custom"
+        | "impact"
+        | "overview"
+        | "reflection"
+        | "research"
+        | "solution"
+        | "strategy"
+        | "userExperience"
+        | "visualDesign"
+        | "wireframes"
+        | null;
       heading: string;
       introduction: string | null;
       visible: boolean;
@@ -1538,6 +2105,7 @@ export type ProjectBySlugQueryResult = {
               alt: string;
               caption: string | null;
             };
+            layout: "contained" | "fullWidth";
           }
         | {
             _key: string;
@@ -1597,6 +2165,35 @@ export type ProjectBySlugQueryResult = {
                 marks: Array<string> | null;
               }> | null;
             }>;
+          }
+        | {
+            _key: string;
+            _type: "textImageBlock";
+            content: Array<{
+              _key: string;
+              _type: "block";
+              style: "blockquote" | "h3" | "h4" | "normal" | null;
+              listItem: "bullet" | "number" | null;
+              level: number | null;
+              markDefs: Array<{
+                _key: string;
+                _type: "linkAnnotation";
+                href: string;
+                openInNewTab: boolean | null;
+              }> | null;
+              children: Array<{
+                _key: string;
+                _type: "span";
+                text: string | null;
+                marks: Array<string> | null;
+              }> | null;
+            }>;
+            image: {
+              src: string;
+              alt: string;
+              caption: string | null;
+            };
+            imagePosition: "left" | "right";
           }
         | {
             _key: string;
@@ -1772,16 +2369,24 @@ export type TestimonialsQueryResult = Array<{
 
 // Source: lib/sanity/queries.ts
 // Variable: portfolioMetricsQuery
-// Query: *[_type == "project" && defined(slug.current)]    | order(year desc, title asc)[]{      "_id": _id,      title,      "metrics": caseStudy.impactAndOutcomes.blocks[_type == "metricsBlock"].metrics[]{        _key,        value,        label,        context      }    }
+// Query: *[_type == "project" && defined(slug.current)]    | order(year desc, title asc)[]{      "_id": _id,      title,      "metrics": {        "sections": caseStudy.sections[sectionType == "impact"].blocks[          _type == "metricsBlock"        ].metrics[]{          _key,          value,          label,          context        },        "legacy": caseStudy.impactAndOutcomes.blocks[          _type == "metricsBlock"        ].metrics[]{          _key,          value,          label,          context        }      }    }
 export type PortfolioMetricsQueryResult = Array<{
   _id: string;
   title: string;
-  metrics: Array<{
-    _key: string;
-    value: string;
-    label: string;
-    context: string | null;
-  }> | null;
+  metrics: {
+    sections: Array<{
+      _key: string;
+      value: string;
+      label: string;
+      context: string | null;
+    } | null> | null;
+    legacy: Array<{
+      _key: string;
+      value: string;
+      label: string;
+      context: string | null;
+    }> | null;
+  };
 }>;
 
 // Source: lib/sanity/queries.ts
@@ -1802,7 +2407,7 @@ export type InsightsQueryResult = Array<{
 
 // Source: lib/sanity/queries.ts
 // Variable: siteSettingsQuery
-// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    "_id": _id,    "navigation": navigation[]{_key, label, href},    "partnerLogos": partnerLogos[]{      _key,      name,      href,      "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}    },    "faqs": faqs[]{_key, question, answer},    "socialLinks": socialLinks[]{_key, platform, url},    "seoDefaults": seoDefaults{title, description},    contactCtaTitle,    contactCtaDescription,    footerNote  }
+// Query: *[_type == "siteSettings" && _id == "siteSettings"][0]{    "_id": _id,    "navigation": navigation[]{_key, label, href},    "partnerLogos": partnerLogos[]{      _key,      name,      href,      "image": image {  "src": select(defined(asset->url) => asset->url, null),  "alt": altText,  caption}    },    "faqs": faqs[]{_key, category, question, answer},    "socialLinks": socialLinks[]{_key, platform, url},    "seoDefaults": seoDefaults{title, description},    contactCtaTitle,    contactCtaDescription,    footerNote  }
 export type SiteSettingsQueryResult = {
   _id: "siteSettings";
   navigation: Array<{
@@ -1822,6 +2427,7 @@ export type SiteSettingsQueryResult = {
   }> | null;
   faqs: Array<{
     _key: string;
+    category: "Business" | "Process" | "Technical" | null;
     question: string;
     answer: string;
   }> | null;
@@ -1845,14 +2451,14 @@ declare global {
   interface SanityQueries {
     '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    "featuredProjects": featuredProjects[]{\n      "_ref": _ref,\n      "project": select(\n        defined(@->_id) => @-> {\n  "_id": _id,\n  "slug": slug.current,\n  title,\n  shortDescription,\n  category,\n  role,\n  year,\n  "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n},\n        null\n      )\n    }\n  }.featuredProjects\n': FeaturedProjectSummariesQueryResult;
     '\n  *[_type == "project" && defined(slug.current)]\n    | order(year desc, title asc)\n    {\n  "_id": _id,\n  "slug": slug.current,\n  title,\n  shortDescription,\n  category,\n  role,\n  year,\n  "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n}\n': ProjectSummariesQueryResult;
-    '\n  *[_type == "project" && slug.current == $slug][0]{\n    "_id": _id,\n    "slug": slug.current,\n    title,\n    shortDescription,\n    category,\n    industry,\n    liveUrl,\n    role,\n    company,\n    year,\n    "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n    "seo": seo{title, description},\n    "team": team[]{_key, name, role},\n    duration,\n    tools,\n    responsibilities,\n    "relatedProjects": relatedProjects[]-> {\n  "_id": _id,\n  "slug": slug.current,\n  title,\n  shortDescription,\n  category,\n  role,\n  year,\n  "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n},\n    "caseStudy": {\n      "overview": caseStudy.overview {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "challenge": caseStudy.challenge {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "researchAndDiscovery": caseStudy.researchAndDiscovery {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "strategyAndIdeation": caseStudy.strategyAndIdeation {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "userExperienceAndFlows": caseStudy.userExperienceAndFlows {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "wireframesAndIterations": caseStudy.wireframesAndIterations {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "visualDesign": caseStudy.visualDesign {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "finalSolution": caseStudy.finalSolution {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "impactAndOutcomes": caseStudy.impactAndOutcomes {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "learningsAndReflection": caseStudy.learningsAndReflection {\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n}\n    }\n  }\n': ProjectBySlugQueryResult;
+    '\n  *[_type == "project" && slug.current == $slug][0]{\n    "_id": _id,\n    "slug": slug.current,\n    title,\n    shortDescription,\n    category,\n    industry,\n    liveUrl,\n    role,\n    company,\n    year,\n    "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n    "seo": seo{title, description},\n    "team": team[]{_key, name, role},\n    duration,\n    tools,\n    responsibilities,\n    "relatedProjects": relatedProjects[]-> {\n  "_id": _id,\n  "slug": slug.current,\n  title,\n  shortDescription,\n  category,\n  role,\n  year,\n  "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n},\n    "caseStudy": {\n      "sections": caseStudy.sections[] {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "overview": caseStudy.overview {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "challenge": caseStudy.challenge {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "researchAndDiscovery": caseStudy.researchAndDiscovery {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "strategyAndIdeation": caseStudy.strategyAndIdeation {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "userExperienceAndFlows": caseStudy.userExperienceAndFlows {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "wireframesAndIterations": caseStudy.wireframesAndIterations {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "visualDesign": caseStudy.visualDesign {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "finalSolution": caseStudy.finalSolution {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "impactAndOutcomes": caseStudy.impactAndOutcomes {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n},\n      "learningsAndReflection": caseStudy.learningsAndReflection {\n  _key,\n  sectionType,\n  heading,\n  introduction,\n  visible,\n  "blocks": blocks[]{\n    _key,\n    _type,\n    ...select(\n      _type == "richTextBlock" => {\n        "value": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n}\n      },\n      _type == "imageBlock" => {\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        layout\n      },\n      _type == "textImageBlock" => {\n        "content": content[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n        "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        imagePosition\n      },\n      _type == "imageGalleryBlock" => {\n        "images": images[]{\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n        caption\n      },\n      _type == "metricsBlock" => {\n        "metrics": metrics[]{_key, value, label, context}\n      },\n      _type == "quoteBlock" => {\n        quote,\n        attribution,\n        role,\n        company\n      },\n      _type == "videoEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      },\n      _type == "prototypeEmbedBlock" => {\n        provider,\n        url,\n        title,\n        caption\n      }\n    )\n  }\n}\n    }\n  }\n': ProjectBySlugQueryResult;
     '\n  *[_type == "profile" && _id == "profile"][0]{\n    "_id": _id,\n    name,\n    professionalTitle,\n    introduction,\n    "biography": biography[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n    "profileImage": profileImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n    "cvUrl": cv.asset->url,\n    "contact": contact{email, location, availability},\n    "tools": tools[]{_key, name, category},\n    "education": education[]{\n      _key,\n      institution,\n      qualification,\n      fieldOfStudy,\n      startYear,\n      endYear,\n      currentlyStudying,\n      description,\n      credentialUrl\n    },\n    "certifications": certifications[]{\n      _key,\n      name,\n      issuingOrganization,\n      issueDate,\n      expiryDate,\n      credentialId,\n      credentialUrl\n    },\n    "designApproach": designApproach[]{_key, title, description},\n    "workingPrinciples": workingPrinciples[]{_key, title, description}\n  }\n': ProfileQueryResult;
     '\n  array::compact(\n    *[_type == "profile" && _id == "profile"][0].experience[]->{\n      "_id": _id,\n      position,\n      company,\n      startDate,\n      endDate,\n      currentlyWorking,\n      "description": description[]{\n  _key,\n  _type,\n  style,\n  listItem,\n  level,\n  markDefs[]{_key, _type, href, openInNewTab},\n  children[]{_key, _type, text, marks}\n},\n      responsibilities\n    }\n  )\n': ExperienceEntriesQueryResult;
     '\n  array::compact(\n    *[_type == "profile" && _id == "profile"][0].skills[]->{\n      "_id": _id,\n      name,\n      category,\n      proficiency,\n      description,\n      "serviceVisual": serviceVisual {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n},\n      supportingContent,\n      "relatedProjects": relatedProjects[]-> {\n  "_id": _id,\n  "slug": slug.current,\n  title,\n  shortDescription,\n  category,\n  role,\n  year,\n  "coverImage": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n}\n    }\n  )\n': SkillsQueryResult;
     '\n  array::compact(\n    *[_type == "profile" && _id == "profile"][0].testimonials[]->{\n      "_id": _id,\n      person,\n      position,\n      company,\n      quote,\n      "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n    }\n  )\n': TestimonialsQueryResult;
-    '\n  *[_type == "project" && defined(slug.current)]\n    | order(year desc, title asc)[]{\n      "_id": _id,\n      title,\n      "metrics": caseStudy.impactAndOutcomes.blocks[_type == "metricsBlock"].metrics[]{\n        _key,\n        value,\n        label,\n        context\n      }\n    }\n': PortfolioMetricsQueryResult;
+    '\n  *[_type == "project" && defined(slug.current)]\n    | order(year desc, title asc)[]{\n      "_id": _id,\n      title,\n      "metrics": {\n        "sections": caseStudy.sections[sectionType == "impact"].blocks[\n          _type == "metricsBlock"\n        ].metrics[]{\n          _key,\n          value,\n          label,\n          context\n        },\n        "legacy": caseStudy.impactAndOutcomes.blocks[\n          _type == "metricsBlock"\n        ].metrics[]{\n          _key,\n          value,\n          label,\n          context\n        }\n      }\n    }\n': PortfolioMetricsQueryResult;
     '\n  *[_type == "insight" && featured == true && defined(publishedAt)]\n    | order(displayOrder asc, publishedAt desc)[0...3]{\n      "_id": _id,\n      title,\n      excerpt,\n      publishedAt,\n      href,\n      "image": coverImage {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n    }\n': InsightsQueryResult;
-    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    "_id": _id,\n    "navigation": navigation[]{_key, label, href},\n    "partnerLogos": partnerLogos[]{\n      _key,\n      name,\n      href,\n      "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n    },\n    "faqs": faqs[]{_key, question, answer},\n    "socialLinks": socialLinks[]{_key, platform, url},\n    "seoDefaults": seoDefaults{title, description},\n    contactCtaTitle,\n    contactCtaDescription,\n    footerNote\n  }\n': SiteSettingsQueryResult;
+    '\n  *[_type == "siteSettings" && _id == "siteSettings"][0]{\n    "_id": _id,\n    "navigation": navigation[]{_key, label, href},\n    "partnerLogos": partnerLogos[]{\n      _key,\n      name,\n      href,\n      "image": image {\n  "src": select(defined(asset->url) => asset->url, null),\n  "alt": altText,\n  caption\n}\n    },\n    "faqs": faqs[]{_key, category, question, answer},\n    "socialLinks": socialLinks[]{_key, platform, url},\n    "seoDefaults": seoDefaults{title, description},\n    contactCtaTitle,\n    contactCtaDescription,\n    footerNote\n  }\n': SiteSettingsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

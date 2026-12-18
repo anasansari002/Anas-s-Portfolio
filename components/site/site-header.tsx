@@ -33,10 +33,7 @@ export function SiteHeader({ settings }: SiteHeaderProps) {
           className="action-link action-link--primary site-header__cta"
           href="/contact"
         >
-          <span>Let&apos;s talk</span>
-          <span className="action-link__arrow" aria-hidden="true">
-            ↗
-          </span>
+          <span>Contact Us</span>
         </Link>
       </div>
     </header>

@@ -25,7 +25,6 @@ export function ProjectCard({ project }: ProjectCardProps) {
               {project.category ? <p className="project-card__category">{project.category}</p> : null}
               <h3>{project.title}</h3>
             </div>
-            <span className="project-card__arrow" aria-hidden="true">↗</span>
           </div>
           <p className="project-card__description">{project.shortDescription}</p>
           {project.role || project.year !== null ? (

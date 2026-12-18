@@ -23,7 +23,7 @@ export function CaseStudyHero({ project }: { project: Project }) {
           {project.shortDescription}
         </p>
         {project.liveUrl ? (
-          <ActionLink href={project.liveUrl} variant="outline" arrow>
+          <ActionLink href={project.liveUrl} variant="outline">
             View live project
           </ActionLink>
         ) : null}

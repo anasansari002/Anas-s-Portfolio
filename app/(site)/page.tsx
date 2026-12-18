@@ -9,11 +9,11 @@ import { MetricsSection } from "@/components/site/sections/metrics-section";
 import { ProcessSection } from "@/components/site/sections/process-section";
 import { SelectedWorkSection } from "@/components/site/sections/selected-work-section";
 import { TestimonialsSection } from "@/components/site/sections/testimonials-section";
+import { HOME_PROCESS } from "@/lib/reference-content";
 import {
   getFeaturedProjectSummaries,
   getInsights,
   getPortfolioMetrics,
-  getProfile,
   getSiteSettings,
   getSkills,
   getTestimonials,
@@ -22,7 +22,6 @@ import {
 async function HomeContent() {
   const [
     projects,
-    profile,
     skills,
     metrics,
     testimonials,
@@ -30,7 +29,6 @@ async function HomeContent() {
     settings,
   ] = await Promise.all([
     getFeaturedProjectSummaries(),
-    getProfile(),
     getSkills(),
     getPortfolioMetrics(),
     getTestimonials(),
@@ -40,18 +38,20 @@ async function HomeContent() {
 
   return (
     <main className="home-page">
-      <HeroSection profile={profile} projects={projects} />
+      <HeroSection projects={projects} />
       <LogoStrip logos={settings?.partnerLogos ?? []} />
       <CapabilitiesSection skills={skills} />
       <ProcessSection
-        items={profile?.designApproach ?? []}
-        principles={profile?.workingPrinciples ?? []}
+        items={HOME_PROCESS}
+        principles={[]}
+        eyebrow="Our process"
+        title="A clear process from discovery to delivery"
       />
       <SelectedWorkSection projects={projects} />
       <MetricsSection metrics={metrics} />
       <TestimonialsSection testimonials={testimonials} />
       <InsightsSection insights={insights} />
-      <ContactCTA settings={settings} />
+      <ContactCTA settings={settings} variant="footer" />
     </main>
   );
 }

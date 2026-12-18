@@ -1,20 +1,21 @@
 import type { PortableTextBlock } from "@portabletext/react";
 
-export const CASE_STUDY_SECTIONS = [
-  { id: "overview", label: "Overview" },
-  { id: "challenge", label: "Challenge" },
-  { id: "research", label: "Research and discovery" },
-  { id: "strategy", label: "Strategy and ideation" },
-  { id: "userExperience", label: "User Experience and user flows" },
-  { id: "wireframes", label: "Wireframes and iterations" },
-  { id: "visualDesign", label: "Visual Design" },
-  { id: "finalSolution", label: "Final Solution" },
-  { id: "impact", label: "Impact and outcomes" },
-  { id: "reflection", label: "Learnings and reflection" },
+export const CASE_STUDY_SECTION_TYPES = [
+  { value: "overview", title: "Overview" },
+  { value: "challenge", title: "Challenge" },
+  { value: "research", title: "Research and discovery" },
+  { value: "strategy", title: "Strategy and ideation" },
+  { value: "userExperience", title: "User experience and flows" },
+  { value: "wireframes", title: "Wireframes and iterations" },
+  { value: "visualDesign", title: "Visual design" },
+  { value: "solution", title: "Final solution" },
+  { value: "impact", title: "Impact and outcomes" },
+  { value: "reflection", title: "Learnings and reflection" },
+  { value: "custom", title: "Additional content" },
 ] as const;
 
-export type CaseStudySectionId =
-  (typeof CASE_STUDY_SECTIONS)[number]["id"];
+export type CaseStudySectionType =
+  (typeof CASE_STUDY_SECTION_TYPES)[number]["value"];
 
 export type ImageAsset = {
   src: string;
@@ -48,6 +49,14 @@ export type CaseStudyBlock =
       id: string;
       type: "image";
       image: ImageAsset;
+      layout: "contained" | "fullWidth";
+    }
+  | {
+      id: string;
+      type: "textImage";
+      content: PortableTextBlock[];
+      image: ImageAsset;
+      imagePosition: "left" | "right";
     }
   | {
       id: string;
@@ -91,13 +100,15 @@ export type CaseStudyBlock =
     };
 
 export type CaseStudySection = {
+  id: string;
+  sectionType: CaseStudySectionType;
   heading: string;
   introduction?: string;
   visible: boolean;
   blocks: CaseStudyBlock[];
 };
 
-export type ProjectCaseStudy = Record<CaseStudySectionId, CaseStudySection>;
+export type ProjectCaseStudy = CaseStudySection[];
 
 export type Project = {
   id: string;
@@ -157,6 +168,7 @@ export type SkillEntry = {
   description: string | null;
   serviceVisual?: ImageAsset | null;
   supportingContent?: string | null;
+  tags?: string[];
   relatedProjects?: ProjectSummary[];
 };
 
@@ -213,6 +225,8 @@ export type PortfolioMetric = {
   label: string;
   context: string | null;
   projectTitle: string;
+  secondaryValue?: string;
+  secondaryLabel?: string;
 };
 
 export type InsightEntry = {
@@ -228,6 +242,7 @@ export type FaqEntry = {
   id: string;
   question: string;
   answer: string;
+  category?: "Process" | "Technical" | "Business";
 };
 
 export type PartnerLogoEntry = {

@@ -30,6 +30,13 @@ export function ServiceCard({
       {skill.supportingContent ? (
         <p className="service-card__details">{skill.supportingContent}</p>
       ) : null}
+      {skill.tags?.length ? (
+        <ul className="service-card__tags" aria-label={`${skill.name} areas`}>
+          {skill.tags.map((tag) => (
+            <li key={tag}>{tag}</li>
+          ))}
+        </ul>
+      ) : null}
       {skill.relatedProjects?.length ? (
         <ul className="service-card__projects">
           {skill.relatedProjects.map((project) => (

@@ -28,6 +28,8 @@ const projectSummaryProjection = `{
 }`;
 
 const caseStudySectionProjection = `{
+  _key,
+  sectionType,
   heading,
   introduction,
   visible,
@@ -39,7 +41,13 @@ const caseStudySectionProjection = `{
         "value": content[]${portableTextProjection}
       },
       _type == "imageBlock" => {
-        "image": image ${imageProjection}
+        "image": image ${imageProjection},
+        layout
+      },
+      _type == "textImageBlock" => {
+        "content": content[]${portableTextProjection},
+        "image": image ${imageProjection},
+        imagePosition
       },
       _type == "imageGalleryBlock" => {
         "images": images[]${imageProjection},
@@ -108,6 +116,7 @@ export const projectBySlugQuery = defineQuery(`
     responsibilities,
     "relatedProjects": relatedProjects[]-> ${projectSummaryProjection},
     "caseStudy": {
+      "sections": caseStudy.sections[] ${caseStudySectionProjection},
       "overview": caseStudy.overview ${caseStudySectionProjection},
       "challenge": caseStudy.challenge ${caseStudySectionProjection},
       "researchAndDiscovery": caseStudy.researchAndDiscovery ${caseStudySectionProjection},
@@ -206,11 +215,23 @@ export const portfolioMetricsQuery = defineQuery(`
     | order(year desc, title asc)[]{
       "_id": _id,
       title,
-      "metrics": caseStudy.impactAndOutcomes.blocks[_type == "metricsBlock"].metrics[]{
-        _key,
-        value,
-        label,
-        context
+      "metrics": {
+        "sections": caseStudy.sections[sectionType == "impact"].blocks[
+          _type == "metricsBlock"
+        ].metrics[]{
+          _key,
+          value,
+          label,
+          context
+        },
+        "legacy": caseStudy.impactAndOutcomes.blocks[
+          _type == "metricsBlock"
+        ].metrics[]{
+          _key,
+          value,
+          label,
+          context
+        }
       }
     }
 `);
@@ -237,7 +258,7 @@ export const siteSettingsQuery = defineQuery(`
       href,
       "image": image ${imageProjection}
     },
-    "faqs": faqs[]{_key, question, answer},
+    "faqs": faqs[]{_key, category, question, answer},
     "socialLinks": socialLinks[]{_key, platform, url},
     "seoDefaults": seoDefaults{title, description},
     contactCtaTitle,

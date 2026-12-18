@@ -305,6 +305,20 @@ export const faqItem = defineType({
   type: "object",
   fields: [
     defineField({
+      name: "category",
+      title: "Category",
+      type: "string",
+      options: {
+        list: [
+          { title: "Process", value: "Process" },
+          { title: "Technical", value: "Technical" },
+          { title: "Business", value: "Business" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "Process",
+    }),
+    defineField({
       name: "question",
       title: "Question",
       type: "string",
