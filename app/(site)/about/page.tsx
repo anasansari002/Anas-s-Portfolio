@@ -61,7 +61,7 @@ async function AboutContent() {
               <>
                 A team focused on solving
                 <br />
-                <span className="text-accent">the right problems</span>
+                <span className="text-migo-accent">the right problems</span>
               </>
             }
           />
